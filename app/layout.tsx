@@ -3,6 +3,9 @@ import type { Metadata, Viewport } from "next";
 import { siteTitle } from "@/lib/metadata";
 
 export const metadata: Metadata = {
+  metadataBase: new URL(
+    process.env.NEXT_PUBLIC_SITE_URL ?? "https://www.portfolio-begraphix.com",
+  ),
   title: siteTitle,
   icons: {
     icon: [{ url: "/brand/begraphix-logo.png", type: "image/png" }],

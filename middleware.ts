@@ -1,8 +1,58 @@
 import createMiddleware from "next-intl/middleware";
+import { type NextRequest, NextResponse } from "next/server";
 import { routing } from "./i18n/routing";
 
-export default createMiddleware(routing);
+const intlMiddleware = createMiddleware(routing);
+
+function safeEqual(a: string, b: string): boolean {
+  if (a.length !== b.length) return false;
+  let mismatch = 0;
+  for (let index = 0; index < a.length; index += 1) {
+    mismatch |= a.charCodeAt(index) ^ b.charCodeAt(index);
+  }
+  return mismatch === 0;
+}
+
+function protectStudio(request: NextRequest): NextResponse {
+  const user = process.env.STUDIO_BASIC_AUTH_USER;
+  const password = process.env.STUDIO_BASIC_AUTH_PASSWORD;
+
+  if (!user || !password) {
+    if (process.env.NODE_ENV === "development") {
+      return NextResponse.next();
+    }
+    return new NextResponse("Studio access is not configured.", { status: 503 });
+  }
+
+  const authorization = request.headers.get("authorization");
+  if (authorization?.startsWith("Basic ")) {
+    const decoded = atob(authorization.slice(6));
+    const separatorIndex = decoded.indexOf(":");
+    if (separatorIndex >= 0) {
+      const providedUser = decoded.slice(0, separatorIndex);
+      const providedPassword = decoded.slice(separatorIndex + 1);
+      if (safeEqual(providedUser, user) && safeEqual(providedPassword, password)) {
+        return NextResponse.next();
+      }
+    }
+  }
+
+  return new NextResponse("Authentication required", {
+    status: 401,
+    headers: {
+      "WWW-Authenticate": 'Basic realm="Be Graphix Studio", charset="UTF-8"',
+    },
+  });
+}
+
+export default function middleware(request: NextRequest) {
+  if (request.nextUrl.pathname.startsWith("/studio")) {
+    return protectStudio(request);
+  }
+
+  return intlMiddleware(request);
+}
 
 export const config = {
-  matcher: ["/", "/(fr|en|es)/:path*"],
+  matcher: ["/", "/(fr|en|es)/:path*", "/studio", "/studio/:path*"],
 };

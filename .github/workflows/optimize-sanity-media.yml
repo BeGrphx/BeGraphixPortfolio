@@ -57,4 +57,4 @@ jobs:
           R2_BUCKET_NAME: begraphix-media
           R2_PUBLIC_BASE_URL: https://pub-c4b621b3dd8349d5ac89e2e483980c73.r2.dev
           REVALIDATE_SECRET: ${{ secrets.REVALIDATE_SECRET }}
-          SITE_URL: https://be-graphix-portfolio.vercel.app
+          SITE_URL: https://www.portfolio-begraphix.com
