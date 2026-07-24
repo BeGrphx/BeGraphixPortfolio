@@ -14,14 +14,17 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 function protectStudio(request: NextRequest): NextResponse {
-  const user = process.env.STUDIO_BASIC_AUTH_USER;
-  const password = process.env.STUDIO_BASIC_AUTH_PASSWORD;
+  const user = process.env.STUDIO_ACCESS_USER ?? "begraphix";
+  const password = process.env.STUDIO_ACCESS_PASSWORD;
 
-  if (!user || !password) {
+  if (!password) {
     if (process.env.NODE_ENV === "development") {
       return NextResponse.next();
     }
-    return new NextResponse("Studio access is not configured.", { status: 503 });
+    return new NextResponse(
+      "Studio verrouille: ajoute STUDIO_ACCESS_PASSWORD sur Vercel puis redeploie.",
+      { status: 503 },
+    );
   }
 
   const authorization = request.headers.get("authorization");
