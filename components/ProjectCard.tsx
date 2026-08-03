@@ -53,7 +53,8 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
         onMouseEnter={() => setHovering(true)}
         onMouseLeave={() => setHovering(false)}
       >
-        <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-900">
+        <div className="liquid-glass cinematic-card">
+          <div className="cinematic-card-inner relative aspect-[16/10] w-full bg-neutral-900">
           {imageUrl ? (
             <Image
               src={imageUrl}
@@ -98,6 +99,7 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
                 ? ` · ${formatProjectDateShort(project.completedAt)}`
                 : ""}
             </p>
+          </div>
           </div>
         </div>
         <div className="mt-3 flex items-start justify-between gap-3 sm:mt-4 sm:gap-4">

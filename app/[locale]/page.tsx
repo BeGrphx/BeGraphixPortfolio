@@ -73,7 +73,7 @@ export default async function HomePage({
         (videoUrl ? "video" : "none");
 
   const bottomFade = settings?.heroBottomFade ?? 320;
-  const heroBackgroundHeight = `calc(56vh + ${Math.round(bottomFade * 0.35)}px)`;
+  const heroBackgroundHeight = `calc(72vh + ${Math.round(bottomFade * 0.35)}px)`;
   const projectsFadeOffset = `${Math.round(bottomFade * 0.35)}px`;
 
   return (

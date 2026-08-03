@@ -50,7 +50,7 @@ export function Header() {
             <BlurFadeUp key={link.href} delay={link.delay}>
               <Link
                 href={link.href}
-                className="text-xs uppercase tracking-[0.2em] text-white/80 transition-colors hover:text-white"
+                className="liquid-glass rounded-full px-4 py-2 text-xs uppercase tracking-[0.2em] text-white/90 transition-colors hover:text-white"
               >
                 {link.label}
               </Link>

@@ -62,7 +62,8 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
     };
   }, [allowPlayback, url]);
 
-  const scale = blur > 0 ? 1.04 + blur / 90 : 1;
+  const scale = blur > 0 ? 1.02 + blur / 120 : 1;
+  const videoBlur = Math.min(blur, 3);
 
   return (
     <div className="absolute inset-0 overflow-hidden bg-black">
@@ -79,13 +80,14 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
             preload="metadata"
             className="h-full w-full object-cover"
             style={{
-              filter: blur > 0 ? `blur(${blur}px)` : undefined,
+              filter: videoBlur > 0 ? `blur(${videoBlur}px)` : undefined,
               transform: `scale(${scale})`,
             }}
           />
         )}
       </div>
       <div className="hero-video-bottom-blur" aria-hidden />
+      <div className="cinematic-vignette" aria-hidden />
     </div>
   );
 }

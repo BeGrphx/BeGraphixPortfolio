@@ -40,7 +40,7 @@ export function ProjectFilter({
       <div
         role="tablist"
         aria-label="Filtrer les projets"
-        className="relative grid w-full max-w-full grid-cols-3 rounded-full border border-white/20 p-0.5 sm:inline-flex sm:w-auto sm:max-w-none sm:grid-cols-none sm:justify-center sm:p-1"
+        className="relative grid w-full max-w-full grid-cols-3 rounded-full cinematic-filter liquid-glass p-0.5 sm:inline-flex sm:w-auto sm:max-w-none sm:grid-cols-none sm:justify-center sm:p-1"
       >
         {filters.map((filter) => {
           const isActive = value === filter.value;
@@ -62,15 +62,17 @@ export function ProjectFilter({
               {isActive && (
                 <motion.span
                   layoutId="project-filter-pill"
-                  className="absolute inset-0 rounded-full bg-white/15"
+                  className="absolute inset-0 rounded-full cinematic-filter-active"
                   transition={{ type: "spring", stiffness: 400, damping: 30 }}
                 />
               )}
               <span className="relative flex items-center justify-center gap-1.5 sm:gap-2">
-                <span>{filter.label}</span>
+                <span className={isActive ? "text-black" : undefined}>{filter.label}</span>
                 {filter.count !== undefined && (
                   <span
-                    className={`text-[9px] sm:text-[10px] ${isActive ? "text-white/70" : "text-white/40"}`}
+                    className={`text-[9px] sm:text-[10px] ${
+                      isActive ? "text-black/60" : "text-white/40"
+                    }`}
                   >
                     {filter.count}
                   </span>
