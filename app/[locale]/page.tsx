@@ -1,10 +1,9 @@
 import { getTranslations, setRequestLocale } from "next-intl/server";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { HomeHeroContent } from "@/components/cinematic/HomeHeroContent";
-import { HeroBackground } from "@/components/HeroBackground";
+import { CinematicHeroSection } from "@/components/cinematic/CinematicHeroSection";
+import { CinematicProjectsSection } from "@/components/cinematic/CinematicProjectsSection";
 import { HomeScrollToProjects } from "@/components/HomeScrollToProjects";
-import { ProjectGrid } from "@/components/ProjectGrid";
 import type { Locale } from "@/i18n/routing";
 import { localizeProjects } from "@/lib/localize-project";
 import { client } from "@/lib/sanity/client";
@@ -72,52 +71,30 @@ export default async function HomePage({
       : (rawType as "video" | "organic" | "none" | undefined) ??
         (videoUrl ? "video" : "none");
 
-  const bottomFade = settings?.heroBottomFade ?? 320;
-  const heroBackgroundHeight = `calc(72vh + ${Math.round(bottomFade * 0.35)}px)`;
-  const projectsFadeOffset = `${Math.round(bottomFade * 0.35)}px`;
-
   return (
-    <div className="relative bg-[#080808] text-white">
-      <div
-        className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden"
-        style={{ height: heroBackgroundHeight }}
-      >
-        <HeroBackground
-          type={heroType}
-          videoUrl={videoUrl}
-          videoBlur={settings?.heroVideoBlur ?? 10}
-          bottomFade={bottomFade}
-        />
-      </div>
+    <div className="relative bg-black text-white">
+      <CinematicHeroSection
+        videoUrl={videoUrl}
+        heroType={heroType}
+        eyebrow={t("eyebrow")}
+        titleLine1={t("titleLine1")}
+        titleLine2={t("titleLine2")}
+        subtitle={t("subtitle")}
+        projectCount={projects.length}
+        watchProjectsLabel={t("watchProjects")}
+        learnMoreLabel={t("learnMore")}
+        previousLabel={t("previous")}
+        nextLabel={t("next")}
+        projectsCountLabel={t("projectsCount")}
+      />
 
-      <section className="relative z-10 flex min-h-[70svh] flex-col items-center justify-center px-4 pb-8 pt-[calc(6.5rem+env(safe-area-inset-top))] text-center sm:px-6 sm:pb-10 sm:pt-28 md:min-h-[54vh] md:px-10 md:pb-12 md:pt-32">
-        <HomeHeroContent
-          eyebrow={t("eyebrow")}
-          titleLine1={t("titleLine1")}
-          titleLine2={t("titleLine2")}
-          subtitle={t("subtitle")}
-        />
-      </section>
+      <Suspense fallback={null}>
+        <HomeScrollToProjects />
+      </Suspense>
 
-      <section className="relative z-10 px-4 pb-[calc(5rem+env(safe-area-inset-bottom))] sm:px-6 md:px-10 md:pb-24">
-        <Suspense fallback={null}>
-          <HomeScrollToProjects />
-        </Suspense>
-        <div
-          className="mx-auto max-w-7xl pt-6 md:pt-[calc(2vh+var(--projects-fade-offset)+1.5rem)]"
-          style={
-            {
-              "--projects-fade-offset": projectsFadeOffset,
-            } as React.CSSProperties
-          }
-        >
-          <div id="projects" className="scroll-mt-[calc(5.5rem+env(safe-area-inset-top))]">
-            <Suspense fallback={null}>
-              <ProjectGrid projects={projects} locale={locale} />
-            </Suspense>
-          </div>
-        </div>
-      </section>
+      <Suspense fallback={null}>
+        <CinematicProjectsSection projects={projects} locale={locale} />
+      </Suspense>
     </div>
   );
 }

@@ -7,7 +7,7 @@ import type { ReactNode } from "react";
 import { AnalyticsPageView } from "@/components/AnalyticsPageView";
 import { Footer } from "@/components/Footer";
 import { GrainOverlay } from "@/components/GrainOverlay";
-import { Header } from "@/components/Header";
+import { CinematicNavbar } from "@/components/cinematic/CinematicNavbar";
 import { PageTransition } from "@/components/PageTransition";
 import { ScrollToTopOnNavigate } from "@/components/ScrollToTopOnNavigate";
 import { LenisProvider } from "@/components/providers/LenisProvider";
@@ -28,7 +28,7 @@ export function AppProviders({
       <LenisProvider>
         <ScrollToTopOnNavigate />
         <GrainOverlay />
-        <Header />
+        <CinematicNavbar />
         <PageTransition>
           <main>{children}</main>
         </PageTransition>

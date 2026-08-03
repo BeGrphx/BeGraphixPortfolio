@@ -21,7 +21,12 @@
     "addViaStudio": "Ajoutez des projets via Sanity Studio.",
     "noCategory": "Aucun projet dans cette catégorie.",
     "noShowreel": "Créez un projet avec le type « Showreel » dans Sanity Studio.",
-    "noShowreelVideo": "Ajoutez une vidéo MP4 dans le projet showreel."
+    "noShowreelVideo": "Ajoutez une vidéo MP4 dans le projet showreel.",
+    "watchProjects": "Voir les projets",
+    "learnMore": "En savoir plus",
+    "previous": "Précédent",
+    "next": "Suivant",
+    "projectsCount": "{count} projets"
   },
   "filter": {
     "showreel": "Showreel",
