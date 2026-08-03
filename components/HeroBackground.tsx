@@ -37,10 +37,10 @@ function buildOverlayFade(fadePercent: number) {
     180deg,
     rgba(8, 8, 8, 0) 0%,
     rgba(8, 8, 8, 0) ${start}%,
-    rgba(8, 8, 8, 0.12) ${start + fadePercent * 0.2}%,
-    rgba(8, 8, 8, 0.32) ${start + fadePercent * 0.4}%,
-    rgba(8, 8, 8, 0.55) ${start + fadePercent * 0.6}%,
-    rgba(8, 8, 8, 0.78) ${start + fadePercent * 0.8}%,
+    rgba(8, 8, 8, 0.08) ${start + fadePercent * 0.25}%,
+    rgba(8, 8, 8, 0.22) ${start + fadePercent * 0.45}%,
+    rgba(8, 8, 8, 0.45) ${start + fadePercent * 0.65}%,
+    rgba(8, 8, 8, 0.72) ${start + fadePercent * 0.85}%,
     ${PAGE_BG} 100%
   )`;
 }
@@ -75,7 +75,7 @@ export function HeroBackground({
     );
   } else if (type === "organic") {
     content = (
-      <div className="absolute inset-0 overflow-hidden bg-neutral-950">
+      <div className="absolute inset-0 overflow-hidden bg-black">
         <div
           className="animate-organic-spin absolute inset-[-45%] opacity-35"
           style={{
@@ -83,6 +83,7 @@ export function HeroBackground({
               "radial-gradient(circle at 30% 40%, var(--organic-a) 0%, transparent 45%), radial-gradient(circle at 70% 60%, var(--organic-b) 0%, transparent 42%)",
           }}
         />
+        <div className="hero-video-bottom-blur" aria-hidden />
       </div>
     );
   } else {

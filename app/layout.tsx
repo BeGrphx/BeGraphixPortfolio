@@ -1,4 +1,4 @@
-import { Syne, DM_Sans, IBM_Plex_Mono } from "next/font/google";
+import { Inter, Syne, IBM_Plex_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
 import { siteTitle } from "@/lib/metadata";
 
@@ -21,15 +21,16 @@ export const viewport: Viewport = {
   themeColor: "#080808",
 };
 
-const syne = Syne({
+const inter = Inter({
   subsets: ["latin"],
-  variable: "--font-syne",
+  weight: ["300", "400", "500", "600", "700"],
+  variable: "--font-inter",
   display: "swap",
 });
 
-const dmSans = DM_Sans({
+const syne = Syne({
   subsets: ["latin"],
-  variable: "--font-dm-sans",
+  variable: "--font-syne",
   display: "swap",
 });
 
@@ -49,7 +50,7 @@ export default function RootLayout({
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
       </head>
       <body
-        className={`${syne.variable} ${dmSans.variable} ${ibmMono.variable} antialiased`}
+        className={`${inter.variable} ${syne.variable} ${ibmMono.variable} antialiased`}
       >
         {children}
       </body>

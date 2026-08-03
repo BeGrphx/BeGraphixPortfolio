@@ -30,7 +30,7 @@ export function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
 
   return (
     <div
-      className={`flex items-center gap-0.5 rounded-full border border-neutral-300 p-0.5 dark:border-neutral-800 ${
+      className={`liquid-glass flex items-center gap-0.5 rounded-full p-0.5 ${
         compact ? "scale-95" : ""
       } ${pending ? "opacity-60" : ""}`}
       role="group"
@@ -53,8 +53,8 @@ export function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
           }}
           className={`relative z-10 min-h-9 min-w-9 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.12em] transition-colors sm:min-h-0 sm:min-w-0 sm:px-2.5 sm:py-1 ${
             locale === loc
-              ? "rounded-full bg-foreground text-background"
-              : "text-muted hover:text-foreground"
+              ? "rounded-full bg-white text-black"
+              : "text-white/70 hover:text-white"
           }`}
         >
           {localeLabels[loc]}

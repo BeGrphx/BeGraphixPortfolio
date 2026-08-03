@@ -65,15 +65,8 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
   const scale = blur > 0 ? 1.04 + blur / 90 : 1;
 
   return (
-    <div className="absolute inset-0 overflow-hidden bg-neutral-950">
-      <div className="absolute -inset-[6%]">
-        <div
-          className="absolute inset-0 opacity-35"
-          style={{
-            backgroundImage:
-              "radial-gradient(circle at 30% 40%, var(--organic-a) 0%, transparent 48%), radial-gradient(circle at 70% 60%, var(--organic-b) 0%, transparent 45%)",
-          }}
-        />
+    <div className="absolute inset-0 overflow-hidden bg-black">
+      <div className="absolute inset-0">
         {allowPlayback && (
           <video
             ref={ref}
@@ -92,7 +85,7 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
           />
         )}
       </div>
-      <div className="absolute inset-0 bg-black/55" />
+      <div className="hero-video-bottom-blur" aria-hidden />
     </div>
   );
 }
