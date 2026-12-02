@@ -11,7 +11,7 @@ export const metadata: Metadata = {
 
 export default function InsightsPage() {
   return (
-    <div className="min-h-screen bg-[#080808]">
+    <div className="min-h-screen bg-[radial-gradient(ellipse_at_top,#122033_0%,#080808_55%)]">
       <InsightsDashboard />
     </div>
   );

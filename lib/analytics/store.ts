@@ -179,6 +179,16 @@ function bump(map: Map<string, number>, key: string, amount = 1) {
   map.set(key, (map.get(key) ?? 0) + amount);
 }
 
+function bumpUnique(
+  map: Map<string, Set<string>>,
+  key: string,
+  visitorId: string,
+) {
+  if (!key || !visitorId) return;
+  if (!map.has(key)) map.set(key, new Set());
+  map.get(key)!.add(visitorId);
+}
+
 function topEntries(map: Map<string, number>, limit = 8) {
   return [...map.entries()]
     .sort((a, b) => b[1] - a[1])
@@ -186,19 +196,42 @@ function topEntries(map: Map<string, number>, limit = 8) {
     .map(([name, value]) => ({ name, value }));
 }
 
+function topUnique(map: Map<string, Set<string>>, limit = 8) {
+  return [...map.entries()]
+    .map(([name, set]) => ({ name, value: set.size }))
+    .sort((a, b) => b.value - a.value)
+    .slice(0, limit);
+}
+
+function normalizeReferrer(referrer: string) {
+  if (!referrer || referrer === "direct") return "Direct / inconnu";
+  const host =
+    referrer.replace(/^https?:\/\//, "").split("/")[0]?.toLowerCase() ||
+    referrer;
+  if (
+    host.includes("portfolio-begraphix") ||
+    host.includes("localhost") ||
+    host.includes("vercel.app")
+  ) {
+    return "Direct / inconnu";
+  }
+  return host;
+}
+
 export function summarizeAnalytics(events: StoredAnalyticsEvent[]) {
   const visitors = new Set<string>();
   const sessions = new Set<string>();
   const pageViewsByDay = new Map<string, number>();
   const visitorsByDay = new Map<string, Set<string>>();
-  const referrers = new Map<string, number>();
+  const referrers = new Map<string, Set<string>>();
   const pages = new Map<string, number>();
-  const countries = new Map<string, number>();
-  const devices = new Map<string, number>();
-  const locales = new Map<string, number>();
+  const countries = new Map<string, Set<string>>();
+  const devices = new Map<string, Set<string>>();
+  const locales = new Map<string, Set<string>>();
   const eventCounts = new Map<string, number>();
   const videos = new Map<string, number>();
   const filters = new Map<string, number>();
+  const sessionReferrerDone = new Set<string>();
   let engagementTotal = 0;
   let engagementSamples = 0;
 
@@ -208,29 +241,34 @@ export function summarizeAnalytics(events: StoredAnalyticsEvent[]) {
     const visitorId = String(props.visitorId ?? "");
     const sessionId = String(props.sessionId ?? "");
     const path = String(props.path ?? "");
-    const referrer = String(props.referrer ?? "direct");
+    const referrer = normalizeReferrer(String(props.referrer ?? "direct"));
     const device = String(props.device ?? "unknown");
     const locale = String(props.locale ?? "unknown");
     const country = event.country || String(props.country ?? "");
+    const uniqueKey = visitorId || sessionId;
 
     bump(eventCounts, event.name);
-    if (visitorId) visitors.add(visitorId);
-    if (sessionId) sessions.add(sessionId);
 
     if (event.name === "page_view") {
+      if (visitorId) visitors.add(visitorId);
+      if (sessionId) sessions.add(sessionId);
+
       bump(pageViewsByDay, day);
       if (!visitorsByDay.has(day)) visitorsByDay.set(day, new Set());
       if (visitorId) visitorsByDay.get(day)!.add(visitorId);
+
+      // Page list stays as page views; everything else is unique visitors.
       bump(pages, path || "/");
-      bump(
-        referrers,
-        !referrer || referrer === "direct"
-          ? "Direct / inconnu"
-          : referrer.replace(/^https?:\/\//, "").split("/")[0] || referrer,
-      );
-      bump(devices, device);
-      bump(locales, locale);
-      if (country) bump(countries, country);
+      bumpUnique(devices, device, uniqueKey);
+      bumpUnique(locales, locale, uniqueKey);
+      if (country) bumpUnique(countries, country, uniqueKey);
+
+      // First touch only: 1 visitor / session counts once for source.
+      const referrerGate = sessionId || visitorId;
+      if (referrerGate && !sessionReferrerDone.has(referrerGate)) {
+        sessionReferrerDone.add(referrerGate);
+        bumpUnique(referrers, referrer, uniqueKey);
+      }
     }
 
     if (event.name === "page_leave" && typeof props.engaged_ms === "number") {
@@ -269,10 +307,10 @@ export function summarizeAnalytics(events: StoredAnalyticsEvent[]) {
     },
     series,
     topPages: topEntries(pages),
-    topReferrers: topEntries(referrers),
-    topCountries: topEntries(countries),
-    devices: topEntries(devices),
-    locales: topEntries(locales),
+    topReferrers: topUnique(referrers),
+    topCountries: topUnique(countries),
+    devices: topUnique(devices),
+    locales: topUnique(locales),
     topVideos: topEntries(videos),
     topFilters: topEntries(filters),
     topEvents: topEntries(eventCounts, 12),

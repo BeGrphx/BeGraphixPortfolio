@@ -42,40 +42,88 @@ type SummaryResponse = {
   topEvents: NamedValue[];
 };
 
-const COLORS = ["#f2f2f2", "#a3a3a3", "#737373", "#525252", "#404040", "#262626"];
+const CHART = {
+  visitors: "#38bdf8",
+  pageViews: "#fbbf24",
+  referrers: "#34d399",
+  countries: "#fb7185",
+  filters: "#22d3ee",
+  grid: "rgba(255,255,255,0.08)",
+  axis: "#8a8a8a",
+  tooltipBg: "#0f1218",
+  tooltipBorder: "#2a3344",
+};
+
+const PIE_COLORS = [
+  "#38bdf8",
+  "#fbbf24",
+  "#34d399",
+  "#fb7185",
+  "#22d3ee",
+  "#f97316",
+  "#a3e635",
+  "#e879f9",
+];
+
+const STAT_ACCENTS = [
+  "from-sky-500/25 via-sky-500/5 to-transparent border-sky-400/25",
+  "from-amber-400/25 via-amber-400/5 to-transparent border-amber-300/25",
+  "from-emerald-400/25 via-emerald-400/5 to-transparent border-emerald-300/25",
+  "from-rose-400/25 via-rose-400/5 to-transparent border-rose-300/25",
+];
+
+function tooltipStyle() {
+  return {
+    background: CHART.tooltipBg,
+    border: `1px solid ${CHART.tooltipBorder}`,
+    borderRadius: 12,
+    color: "#f5f5f5",
+  };
+}
 
 function StatCard({
   label,
   value,
   hint,
+  accent,
 }: {
   label: string;
   value: string | number;
   hint?: string;
+  accent: string;
 }) {
   return (
-    <div className="rounded-2xl border border-white/10 bg-white/[0.03] p-4">
-      <p className="text-[11px] uppercase tracking-[0.18em] text-white/45">
+    <div
+      className={`rounded-2xl border bg-gradient-to-br p-4 ${accent}`}
+    >
+      <p className="text-[11px] uppercase tracking-[0.18em] text-white/55">
         {label}
       </p>
       <p className="mt-2 font-display text-3xl text-white">{value}</p>
-      {hint ? <p className="mt-1 text-xs text-white/40">{hint}</p> : null}
+      {hint ? <p className="mt-1 text-xs text-white/45">{hint}</p> : null}
     </div>
   );
 }
 
 function Panel({
   title,
+  subtitle,
   children,
 }: {
   title: string;
+  subtitle?: string;
   children: React.ReactNode;
 }) {
   return (
-    <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 md:p-5">
-      <h2 className="mb-4 text-sm font-medium uppercase tracking-[0.16em] text-white/70">
-        {title}
-      </h2>
+    <section className="rounded-2xl border border-white/10 bg-[linear-gradient(180deg,rgba(255,255,255,0.05),rgba(255,255,255,0.02))] p-4 md:p-5">
+      <div className="mb-4">
+        <h2 className="text-sm font-medium uppercase tracking-[0.16em] text-white/80">
+          {title}
+        </h2>
+        {subtitle ? (
+          <p className="mt-1 text-xs text-white/40">{subtitle}</p>
+        ) : null}
+      </div>
       {children}
     </section>
   );
@@ -86,6 +134,44 @@ function EmptyState({ label }: { label: string }) {
     <div className="flex h-48 items-center justify-center text-sm text-white/40">
       {label}
     </div>
+  );
+}
+
+function RankList({
+  items,
+  valueLabel,
+  accent,
+}: {
+  items: NamedValue[];
+  valueLabel: string;
+  accent: string;
+}) {
+  const max = Math.max(...items.map((item) => item.value), 1);
+  return (
+    <ul className="space-y-3">
+      {items.map((item) => (
+        <li key={item.name} className="space-y-1.5">
+          <div className="flex items-center justify-between gap-3 text-sm">
+            <span className="truncate text-white/85">{item.name}</span>
+            <span className="shrink-0 tabular-nums text-white/55">
+              {item.value}{" "}
+              <span className="text-[10px] uppercase tracking-wide text-white/35">
+                {valueLabel}
+              </span>
+            </span>
+          </div>
+          <div className="h-1.5 overflow-hidden rounded-full bg-white/8">
+            <div
+              className="h-full rounded-full"
+              style={{
+                width: `${Math.max(8, (item.value / max) * 100)}%`,
+                background: accent,
+              }}
+            />
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -139,22 +225,26 @@ export function InsightsDashboard() {
   }, [days]);
 
   const hasTraffic = (data?.totals.pageViews ?? 0) > 0;
-
   const devicePie = useMemo(() => data?.devices ?? [], [data]);
 
   return (
-    <div className="mx-auto max-w-7xl px-4 py-10 text-white sm:px-6 md:px-10 md:py-14">
+    <div className="relative mx-auto max-w-7xl px-4 py-10 text-white sm:px-6 md:px-10 md:py-14">
+      <div
+        aria-hidden
+        className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-72 bg-[radial-gradient(ellipse_at_top,rgba(56,189,248,0.18),transparent_60%)]"
+      />
+
       <div className="mb-8 flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <p className="text-[11px] uppercase tracking-[0.22em] text-white/50">
+          <p className="text-[11px] uppercase tracking-[0.22em] text-sky-300/80">
             Be Graphix Insights
           </p>
           <h1 className="mt-2 font-display text-3xl md:text-4xl">
             Stats du site
           </h1>
           <p className="mt-2 max-w-2xl text-sm text-white/55">
-            Visiteurs, provenance, pages, vidéos, engagement. Données first-party
-            stockées sur ton R2 (anonymes).
+            Pays, appareils et sources = visiteurs uniques. Pages les plus vues =
+            nombre de pages vues.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -163,10 +253,10 @@ export function InsightsDashboard() {
               key={value}
               type="button"
               onClick={() => setDays(value)}
-              className={`rounded-full px-3 py-1.5 text-xs uppercase tracking-[0.14em] ${
+              className={`rounded-full px-3 py-1.5 text-xs uppercase tracking-[0.14em] transition ${
                 days === value
-                  ? "bg-white text-black"
-                  : "border border-white/15 text-white/70 hover:text-white"
+                  ? "bg-sky-300 text-black"
+                  : "border border-white/15 text-white/70 hover:border-sky-300/40 hover:text-white"
               }`}
             >
               {value}j
@@ -179,11 +269,6 @@ export function InsightsDashboard() {
         <div className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
           <p className="font-medium">Stockage stats non configure</p>
           <p className="mt-1 text-amber-100/80">{storageMessage}</p>
-          <p className="mt-2 text-amber-100/70">
-            Sur Vercel → Environment Variables (Production), ajoute depuis ton
-            `.env.local` : `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`,
-            `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` puis Redeploy.
-          </p>
         </div>
       ) : null}
 
@@ -200,17 +285,25 @@ export function InsightsDashboard() {
               label="Visiteurs"
               value={data.totals.visitors}
               hint={`${data.totals.sessions} sessions`}
+              accent={STAT_ACCENTS[0]}
             />
-            <StatCard label="Pages vues" value={data.totals.pageViews} />
+            <StatCard
+              label="Pages vues"
+              value={data.totals.pageViews}
+              hint="toutes pages confondues"
+              accent={STAT_ACCENTS[1]}
+            />
             <StatCard
               label="Temps moyen"
               value={`${data.totals.avgEngagementSec}s`}
               hint="engagement réel (onglet visible)"
+              accent={STAT_ACCENTS[2]}
             />
             <StatCard
               label="Plays vidéo"
               value={data.totals.videoPlays}
               hint={`${data.totals.projectClicks} clics projets`}
+              accent={STAT_ACCENTS[3]}
             />
           </div>
 
@@ -218,67 +311,77 @@ export function InsightsDashboard() {
             <Panel title="En attente de trafic">
               <p className="text-sm text-white/55">
                 Le dashboard est prêt. Dès que des visiteurs passent sur le site,
-                les graphiques se remplissent automatiquement. Navigue un peu
-                toi-même pour générer les premières données.
+                les graphiques se remplissent automatiquement.
               </p>
             </Panel>
           ) : (
             <div className="grid gap-4 lg:grid-cols-2">
-              <Panel title="Visiteurs & pages / jour">
+              <Panel
+                title="Visiteurs & pages / jour"
+                subtitle="Courbe bleue = visiteurs · jaune = pages vues"
+              >
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
                     <AreaChart data={data.series}>
-                      <CartesianGrid stroke="rgba(255,255,255,0.08)" />
-                      <XAxis dataKey="day" stroke="#737373" fontSize={11} />
-                      <YAxis stroke="#737373" fontSize={11} allowDecimals={false} />
-                      <Tooltip
-                        contentStyle={{
-                          background: "#111",
-                          border: "1px solid #333",
-                          borderRadius: 12,
-                        }}
-                      />
+                      <defs>
+                        <linearGradient id="fillVisitors" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={CHART.visitors} stopOpacity={0.45} />
+                          <stop offset="100%" stopColor={CHART.visitors} stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="fillPages" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="0%" stopColor={CHART.pageViews} stopOpacity={0.35} />
+                          <stop offset="100%" stopColor={CHART.pageViews} stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid stroke={CHART.grid} />
+                      <XAxis dataKey="day" stroke={CHART.axis} fontSize={11} />
+                      <YAxis stroke={CHART.axis} fontSize={11} allowDecimals={false} />
+                      <Tooltip contentStyle={tooltipStyle()} />
                       <Area
                         type="monotone"
                         dataKey="visitors"
                         name="Visiteurs"
-                        stroke="#f5f5f5"
-                        fill="rgba(245,245,245,0.18)"
+                        stroke={CHART.visitors}
+                        fill="url(#fillVisitors)"
+                        strokeWidth={2}
                       />
                       <Area
                         type="monotone"
                         dataKey="pageViews"
                         name="Pages vues"
-                        stroke="#a3a3a3"
-                        fill="rgba(163,163,163,0.12)"
+                        stroke={CHART.pageViews}
+                        fill="url(#fillPages)"
+                        strokeWidth={2}
                       />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </Panel>
 
-              <Panel title="D’où viennent les gens">
+              <Panel
+                title="D’où viennent les gens"
+                subtitle="Visiteurs uniques (1ère arrivée de la session)"
+              >
                 {data.topReferrers.length ? (
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.topReferrers} layout="vertical">
-                        <CartesianGrid stroke="rgba(255,255,255,0.08)" />
-                        <XAxis type="number" stroke="#737373" fontSize={11} />
+                        <CartesianGrid stroke={CHART.grid} />
+                        <XAxis type="number" stroke={CHART.axis} fontSize={11} allowDecimals={false} />
                         <YAxis
                           type="category"
                           dataKey="name"
                           width={120}
-                          stroke="#737373"
+                          stroke={CHART.axis}
                           fontSize={11}
                         />
-                        <Tooltip
-                          contentStyle={{
-                            background: "#111",
-                            border: "1px solid #333",
-                            borderRadius: 12,
-                          }}
+                        <Tooltip contentStyle={tooltipStyle()} />
+                        <Bar
+                          dataKey="value"
+                          name="Visiteurs"
+                          fill={CHART.referrers}
+                          radius={6}
                         />
-                        <Bar dataKey="value" name="Visites" fill="#e5e5e5" radius={6} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -287,22 +390,23 @@ export function InsightsDashboard() {
                 )}
               </Panel>
 
-              <Panel title="Pays">
+              <Panel title="Pays" subtitle="Visiteurs uniques">
                 {data.topCountries.length ? (
                   <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.topCountries}>
-                        <CartesianGrid stroke="rgba(255,255,255,0.08)" />
-                        <XAxis dataKey="name" stroke="#737373" fontSize={11} />
-                        <YAxis stroke="#737373" fontSize={11} allowDecimals={false} />
-                        <Tooltip
-                          contentStyle={{
-                            background: "#111",
-                            border: "1px solid #333",
-                            borderRadius: 12,
-                          }}
-                        />
-                        <Bar dataKey="value" fill="#d4d4d4" radius={6} />
+                        <CartesianGrid stroke={CHART.grid} />
+                        <XAxis dataKey="name" stroke={CHART.axis} fontSize={11} />
+                        <YAxis stroke={CHART.axis} fontSize={11} allowDecimals={false} />
+                        <Tooltip contentStyle={tooltipStyle()} />
+                        <Bar dataKey="value" name="Visiteurs" radius={6}>
+                          {data.topCountries.map((entry, index) => (
+                            <Cell
+                              key={entry.name}
+                              fill={PIE_COLORS[index % PIE_COLORS.length]}
+                            />
+                          ))}
+                        </Bar>
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -311,9 +415,9 @@ export function InsightsDashboard() {
                 )}
               </Panel>
 
-              <Panel title="Appareils">
+              <Panel title="Appareils" subtitle="Visiteurs uniques">
                 {devicePie.length ? (
-                  <div className="h-64">
+                  <div className="relative h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie
@@ -327,73 +431,66 @@ export function InsightsDashboard() {
                           {devicePie.map((entry, index) => (
                             <Cell
                               key={entry.name}
-                              fill={COLORS[index % COLORS.length]}
+                              fill={PIE_COLORS[index % PIE_COLORS.length]}
                             />
                           ))}
                         </Pie>
-                        <Tooltip
-                          contentStyle={{
-                            background: "#111",
-                            border: "1px solid #333",
-                            borderRadius: 12,
-                          }}
-                        />
+                        <Tooltip contentStyle={tooltipStyle()} />
                       </PieChart>
                     </ResponsiveContainer>
+                    <ul className="absolute inset-x-0 bottom-0 flex flex-wrap justify-center gap-3 text-xs text-white/70">
+                      {devicePie.map((entry, index) => (
+                        <li key={entry.name} className="flex items-center gap-1.5">
+                          <span
+                            className="h-2.5 w-2.5 rounded-full"
+                            style={{
+                              background: PIE_COLORS[index % PIE_COLORS.length],
+                            }}
+                          />
+                          {entry.name} · {entry.value}
+                        </li>
+                      ))}
+                    </ul>
                   </div>
                 ) : (
                   <EmptyState label="Pas encore de devices" />
                 )}
               </Panel>
 
-              <Panel title="Pages les plus vues">
-                <ul className="space-y-2">
-                  {data.topPages.map((page) => (
-                    <li
-                      key={page.name}
-                      className="flex items-center justify-between gap-3 border-b border-white/5 py-2 text-sm"
-                    >
-                      <span className="truncate text-white/80">{page.name}</span>
-                      <span className="text-white/50">{page.value}</span>
-                    </li>
-                  ))}
-                </ul>
+              <Panel title="Pages les plus vues" subtitle="Nombre de pages vues">
+                {data.topPages.length ? (
+                  <RankList
+                    items={data.topPages}
+                    valueLabel="vues"
+                    accent={CHART.pageViews}
+                  />
+                ) : (
+                  <EmptyState label="Pas encore de pages" />
+                )}
               </Panel>
 
-              <Panel title="Vidéos jouées">
+              <Panel title="Vidéos jouées" subtitle="Nombre de plays">
                 {data.topVideos.length ? (
-                  <ul className="space-y-2">
-                    {data.topVideos.map((video) => (
-                      <li
-                        key={video.name}
-                        className="flex items-center justify-between gap-3 border-b border-white/5 py-2 text-sm"
-                      >
-                        <span className="truncate text-white/80">{video.name}</span>
-                        <span className="text-white/50">{video.value}</span>
-                      </li>
-                    ))}
-                  </ul>
+                  <RankList
+                    items={data.topVideos}
+                    valueLabel="plays"
+                    accent={CHART.countries}
+                  />
                 ) : (
                   <EmptyState label="Aucun play vidéo encore" />
                 )}
               </Panel>
 
-              <Panel title="Filtres utilisés">
+              <Panel title="Filtres utilisés" subtitle="Nombre d’utilisations">
                 {data.topFilters.length ? (
                   <div className="h-56">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={data.topFilters}>
-                        <CartesianGrid stroke="rgba(255,255,255,0.08)" />
-                        <XAxis dataKey="name" stroke="#737373" fontSize={11} />
-                        <YAxis stroke="#737373" fontSize={11} allowDecimals={false} />
-                        <Tooltip
-                          contentStyle={{
-                            background: "#111",
-                            border: "1px solid #333",
-                            borderRadius: 12,
-                          }}
-                        />
-                        <Bar dataKey="value" fill="#f5f5f5" radius={6} />
+                        <CartesianGrid stroke={CHART.grid} />
+                        <XAxis dataKey="name" stroke={CHART.axis} fontSize={11} />
+                        <YAxis stroke={CHART.axis} fontSize={11} allowDecimals={false} />
+                        <Tooltip contentStyle={tooltipStyle()} />
+                        <Bar dataKey="value" fill={CHART.filters} radius={6} />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
@@ -402,18 +499,16 @@ export function InsightsDashboard() {
                 )}
               </Panel>
 
-              <Panel title="Langues">
-                <ul className="space-y-2">
-                  {data.locales.map((locale) => (
-                    <li
-                      key={locale.name}
-                      className="flex items-center justify-between gap-3 border-b border-white/5 py-2 text-sm"
-                    >
-                      <span className="uppercase text-white/80">{locale.name}</span>
-                      <span className="text-white/50">{locale.value}</span>
-                    </li>
-                  ))}
-                </ul>
+              <Panel title="Langues" subtitle="Visiteurs uniques">
+                {data.locales.length ? (
+                  <RankList
+                    items={data.locales}
+                    valueLabel="visiteurs"
+                    accent={CHART.visitors}
+                  />
+                ) : (
+                  <EmptyState label="Pas encore de langues" />
+                )}
               </Panel>
             </div>
           )}
