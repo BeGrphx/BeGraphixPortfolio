@@ -102,7 +102,8 @@ export function trackEvent(
   }
 
   queue.push({ name, props: merged, ts: Date.now() });
-  if (queue.length >= MAX_QUEUE) {
+  // Persist navigation immediately so short visits still count in Insights.
+  if (name === "page_view" || queue.length >= MAX_QUEUE) {
     flushQueue();
   } else {
     scheduleFlush();
