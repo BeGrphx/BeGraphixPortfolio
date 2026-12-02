@@ -17,6 +17,7 @@ import {
   preloadImage,
 } from "@/lib/preload-image";
 import type { SanityGalleryImage, SanityGalleryItem } from "@/lib/sanity/queries";
+import { trackEvent } from "@/lib/analytics";
 import { lockPageScroll, unlockPageScroll } from "@/lib/scroll";
 import { useLightboxSwipe } from "@/hooks/useLightboxSwipe";
 import type { LightboxImage } from "./ImageLightbox";
@@ -243,14 +244,19 @@ export function ProjectGallery({ items }: ProjectGalleryProps) {
     });
   }, [open, index, lightboxImages, markHiResReady]);
 
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    trackEvent("lightbox_close", { index });
+  }, [index]);
   const prev = useCallback(() => {
     setDirection(-1);
     setIndex((i) => (i - 1 + lightboxImages.length) % lightboxImages.length);
+    trackEvent("lightbox_nav", { direction: "prev" });
   }, [lightboxImages.length]);
   const next = useCallback(() => {
     setDirection(1);
     setIndex((i) => (i + 1) % lightboxImages.length);
+    trackEvent("lightbox_nav", { direction: "next" });
   }, [lightboxImages.length]);
 
   const openImage = useCallback(
@@ -264,6 +270,7 @@ export function ProjectGallery({ items }: ProjectGalleryProps) {
       setDirection(0);
       setIndex(imageIndex);
       setOpen(true);
+      trackEvent("lightbox_open", { index: imageIndex });
     },
     [imageItems, lightboxImages, markHiResReady],
   );

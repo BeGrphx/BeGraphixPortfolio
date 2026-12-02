@@ -1,7 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export interface ProjectChapter {
   id: string;
@@ -19,6 +20,7 @@ export function ProjectChapterNav({
 }: ProjectChapterNavProps) {
   const [activeId, setActiveId] = useState(chapters[0]?.id ?? "");
   const [expanded, setExpanded] = useState(false);
+  const lastTrackedChapter = useRef("");
 
   useEffect(() => {
     if (chapters.length < 2) return;
@@ -76,7 +78,14 @@ export function ProjectChapterNav({
 
   if (chapters.length < 2) return null;
 
+  useEffect(() => {
+    if (!activeId || activeId === lastTrackedChapter.current) return;
+    lastTrackedChapter.current = activeId;
+    trackEvent("chapter_view", { chapter: activeId });
+  }, [activeId]);
+
   const goToChapter = (id: string) => {
+    trackEvent("chapter_nav_click", { chapter: id });
     if (id === "project-home") {
       window.scrollTo({
         top: document.documentElement.scrollHeight,

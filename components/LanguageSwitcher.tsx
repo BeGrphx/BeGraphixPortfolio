@@ -5,6 +5,7 @@ import { useSearchParams } from "next/navigation";
 import { useTransition } from "react";
 import { usePathname, useRouter } from "@/i18n/navigation";
 import { localeLabels, locales, type Locale } from "@/i18n/routing";
+import { trackEvent } from "@/lib/analytics";
 
 interface LanguageSwitcherProps {
   compact?: boolean;
@@ -42,6 +43,7 @@ export function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
           type="button"
           disabled={pending || locale === loc}
           onClick={() => {
+            trackEvent("language_change", { from: locale, to: loc });
             startTransition(() => {
               const href = buildLocalizedHref(
                 pathname,
@@ -51,6 +53,7 @@ export function LanguageSwitcher({ compact = false }: LanguageSwitcherProps) {
               router.replace(href, { locale: loc, scroll: false });
             });
           }}
+          data-track={`lang:${loc}`}
           className={`relative z-10 min-h-9 min-w-9 px-2.5 py-1.5 text-[10px] uppercase tracking-[0.12em] transition-colors sm:min-h-0 sm:min-w-0 sm:px-2.5 sm:py-1 ${
             locale === loc
               ? "rounded-full bg-foreground text-background"

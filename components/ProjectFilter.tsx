@@ -2,6 +2,7 @@
 
 import { motion } from "framer-motion";
 import { useTranslations } from "next-intl";
+import { trackEvent } from "@/lib/analytics";
 import type { ProjectType } from "@/lib/sanity/queries";
 
 export type FilterValue = "showreel" | ProjectType;
@@ -54,7 +55,11 @@ export function ProjectFilter({
               disabled={disabled}
               aria-selected={isActive}
               aria-pressed={isActive}
-              onClick={() => onChange(filter.value)}
+              onClick={() => {
+                trackEvent("filter_change", { from: value, to: filter.value });
+                onChange(filter.value);
+              }}
+              data-track={`filter:${filter.value}`}
               className={`relative z-10 min-h-10 px-1 py-2 text-[9px] uppercase leading-tight tracking-[0.08em] transition-colors duration-300 disabled:cursor-not-allowed disabled:opacity-30 sm:min-h-11 sm:px-5 sm:py-2.5 sm:text-xs sm:tracking-[0.2em] ${
                 isActive ? "text-white" : "text-white/50 hover:text-white/80"
               }`}

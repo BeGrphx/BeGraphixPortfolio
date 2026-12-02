@@ -4,6 +4,7 @@ import { motion } from "framer-motion";
 import Image from "next/image";
 import { useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { trackEvent, trackOnce } from "@/lib/analytics";
 import { formatProjectDateShort } from "@/lib/media";
 import type { Locale } from "@/i18n/routing";
 import type { ProjectWithDisplay } from "@/lib/sanity/queries";
@@ -50,8 +51,21 @@ export function ProjectCard({ project, locale }: ProjectCardProps) {
       <Link
         href={`/project/${project.slug.current}`}
         className="group block"
-        onMouseEnter={() => setHovering(true)}
+        data-track={`project:${project.slug.current}`}
+        onMouseEnter={() => {
+          setHovering(true);
+          trackOnce(`hover_${project.slug.current}`, "project_card_hover", {
+            slug: project.slug.current,
+            title,
+          });
+        }}
         onMouseLeave={() => setHovering(false)}
+        onClick={() =>
+          trackEvent("project_card_click", {
+            slug: project.slug.current,
+            title,
+          })
+        }
       >
         <div className="relative aspect-[16/10] w-full overflow-hidden bg-neutral-900">
           {imageUrl ? (

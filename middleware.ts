@@ -49,7 +49,8 @@ function protectStudio(request: NextRequest): NextResponse {
 }
 
 export default function middleware(request: NextRequest) {
-  if (request.nextUrl.pathname.startsWith("/studio")) {
+  const { pathname } = request.nextUrl;
+  if (pathname.startsWith("/studio") || pathname.startsWith("/insights")) {
     return protectStudio(request);
   }
 
@@ -57,5 +58,12 @@ export default function middleware(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/", "/(fr|en|es)/:path*", "/studio", "/studio/:path*"],
+  matcher: [
+    "/",
+    "/(fr|en|es)/:path*",
+    "/studio",
+    "/studio/:path*",
+    "/insights",
+    "/insights/:path*",
+  ],
 };

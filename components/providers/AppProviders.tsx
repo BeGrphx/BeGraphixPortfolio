@@ -3,8 +3,8 @@
 import { Analytics } from "@vercel/analytics/react";
 import { SpeedInsights } from "@vercel/speed-insights/next";
 import { NextIntlClientProvider } from "next-intl";
-import type { ReactNode } from "react";
-import { AnalyticsPageView } from "@/components/AnalyticsPageView";
+import { Suspense, type ReactNode } from "react";
+import { AnalyticsProvider } from "@/components/analytics/AnalyticsProvider";
 import { Footer } from "@/components/Footer";
 import { GrainOverlay } from "@/components/GrainOverlay";
 import { Header } from "@/components/Header";
@@ -34,7 +34,9 @@ export function AppProviders({
         </PageTransition>
         <Footer />
         <Analytics />
-        <AnalyticsPageView />
+        <Suspense fallback={null}>
+          <AnalyticsProvider />
+        </Suspense>
         <SpeedInsights />
       </LenisProvider>
     </NextIntlClientProvider>
