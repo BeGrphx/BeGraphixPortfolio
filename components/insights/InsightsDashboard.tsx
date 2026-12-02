@@ -94,6 +94,21 @@ export function InsightsDashboard() {
   const [data, setData] = useState<SummaryResponse | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const [storageMessage, setStorageMessage] = useState<string | null>(null);
+  const [storageOk, setStorageOk] = useState(true);
+
+  useEffect(() => {
+    fetch("/api/analytics/health", { cache: "no-store" })
+      .then((response) => response.json())
+      .then((json: { storage?: string; message?: string }) => {
+        setStorageOk(json.storage === "r2");
+        setStorageMessage(json.message ?? null);
+      })
+      .catch(() => {
+        setStorageOk(false);
+        setStorageMessage("Impossible de verifier le stockage analytics.");
+      });
+  }, []);
 
   useEffect(() => {
     let cancelled = false;
@@ -159,6 +174,18 @@ export function InsightsDashboard() {
           ))}
         </div>
       </div>
+
+      {!storageOk && storageMessage ? (
+        <div className="mb-6 rounded-xl border border-amber-400/30 bg-amber-400/10 px-4 py-3 text-sm text-amber-100">
+          <p className="font-medium">Stockage stats non configure</p>
+          <p className="mt-1 text-amber-100/80">{storageMessage}</p>
+          <p className="mt-2 text-amber-100/70">
+            Sur Vercel → Environment Variables (Production), ajoute depuis ton
+            `.env.local` : `R2_ENDPOINT`, `R2_ACCESS_KEY_ID`,
+            `R2_SECRET_ACCESS_KEY`, `R2_BUCKET_NAME` puis Redeploy.
+          </p>
+        </div>
+      ) : null}
 
       {loading ? (
         <p className="text-white/50">Chargement…</p>

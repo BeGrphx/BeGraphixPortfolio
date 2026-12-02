@@ -27,7 +27,7 @@ export function getAnalyticsContext(): AnalyticsProps {
 function isEnabled(): boolean {
   if (typeof window === "undefined") return false;
   if (process.env.NEXT_PUBLIC_ANALYTICS_ENABLED === "false") return false;
-  if (navigator.doNotTrack === "1") return false;
+  // First-party kit stays on even if browser DNT is set (opt-out via env only).
   return true;
 }
 
