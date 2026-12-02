@@ -13,18 +13,26 @@ export type StoredAnalyticsEvent = {
   city?: string;
 };
 
-function createR2Client() {
-  const endpoint = process.env.R2_ENDPOINT;
-  const accessKeyId = process.env.R2_ACCESS_KEY_ID;
-  const secretAccessKey = process.env.R2_SECRET_ACCESS_KEY;
+function env(name: string): string {
+  return (process.env[name] ?? "").trim().replace(/^["']|["']$/g, "");
+}
+
+function createR2Client(forcePathStyle = true) {
+  const endpoint = env("R2_ENDPOINT");
+  const accessKeyId = env("R2_ACCESS_KEY_ID");
+  const secretAccessKey = env("R2_SECRET_ACCESS_KEY");
   if (!endpoint || !accessKeyId || !secretAccessKey) return null;
 
   return new S3Client({
     region: "auto",
     endpoint,
-    forcePathStyle: true,
+    forcePathStyle,
     credentials: { accessKeyId, secretAccessKey },
   });
+}
+
+function getBucket() {
+  return env("R2_BUCKET_NAME");
 }
 
 function dayKey(date = new Date()) {
@@ -35,26 +43,72 @@ function prefixForDay(day: string) {
   return `analytics/events/${day}/`;
 }
 
+export function getAnalyticsStorageConfig() {
+  return {
+    hasEndpoint: Boolean(env("R2_ENDPOINT")),
+    hasAccessKey: Boolean(env("R2_ACCESS_KEY_ID")),
+    hasSecret: Boolean(env("R2_SECRET_ACCESS_KEY")),
+    hasBucket: Boolean(env("R2_BUCKET_NAME")),
+  };
+}
+
+async function putWithFallback(
+  key: string,
+  body: Buffer,
+  contentType: string,
+): Promise<{ ok: boolean; error?: string }> {
+  const bucket = getBucket();
+  if (!bucket) return { ok: false, error: "missing_env" };
+
+  let lastError = "unknown";
+  for (const forcePathStyle of [true, false]) {
+    const client = createR2Client(forcePathStyle);
+    if (!client) return { ok: false, error: "missing_env" };
+    try {
+      await client.send(
+        new PutObjectCommand({
+          Bucket: bucket,
+          Key: key,
+          Body: body,
+          ContentType: contentType,
+        }),
+      );
+      return { ok: true };
+    } catch (error) {
+      const err = error as { name?: string; message?: string };
+      lastError = `${err.name ?? "Error"}: ${err.message ?? "unknown"}`.slice(
+        0,
+        180,
+      );
+    }
+  }
+  return { ok: false, error: lastError };
+}
+
+export async function probeAnalyticsStorage(): Promise<{
+  ok: boolean;
+  error?: string;
+}> {
+  return putWithFallback(
+    `analytics/health/${Date.now()}.txt`,
+    Buffer.from("ok", "utf8"),
+    "text/plain",
+  );
+}
+
 export async function appendAnalyticsEvents(
   events: StoredAnalyticsEvent[],
-): Promise<boolean> {
-  const client = createR2Client();
-  const bucket = process.env.R2_BUCKET_NAME;
-  if (!client || !bucket || !events.length) return false;
+): Promise<{ ok: boolean; error?: string }> {
+  if (!events.length) return { ok: false, error: "missing_env_or_empty" };
 
   const day = dayKey();
   const key = `${prefixForDay(day)}${Date.now()}-${Math.random().toString(36).slice(2, 8)}.ndjson`;
-  const body = events.map((event) => JSON.stringify(event)).join("\n");
-
-  await client.send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: key,
-      Body: body,
-      ContentType: "application/x-ndjson",
-    }),
+  const body = Buffer.from(
+    events.map((event) => JSON.stringify(event)).join("\n"),
+    "utf8",
   );
-  return true;
+
+  return putWithFallback(key, body, "application/x-ndjson");
 }
 
 async function readObjectText(
@@ -72,7 +126,7 @@ export async function loadAnalyticsEvents(
   days = 14,
 ): Promise<StoredAnalyticsEvent[]> {
   const client = createR2Client();
-  const bucket = process.env.R2_BUCKET_NAME;
+  const bucket = getBucket();
   if (!client || !bucket) return [];
 
   const events: StoredAnalyticsEvent[] = [];
@@ -117,11 +171,7 @@ export async function loadAnalyticsEvents(
   return events;
 }
 
-function bump(
-  map: Map<string, number>,
-  key: string,
-  amount = 1,
-) {
+function bump(map: Map<string, number>, key: string, amount = 1) {
   if (!key) return;
   map.set(key, (map.get(key) ?? 0) + amount);
 }

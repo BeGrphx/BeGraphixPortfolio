@@ -41,8 +41,7 @@ export async function POST(request: NextRequest) {
     request.headers.get("x-vercel-ip-country") ||
     request.headers.get("cf-ipcountry") ||
     undefined;
-  const city =
-    request.headers.get("x-vercel-ip-city") || undefined;
+  const city = request.headers.get("x-vercel-ip-city") || undefined;
 
   const events: StoredAnalyticsEvent[] = incoming
     .filter((event) => typeof event.name === "string" && event.name.length > 0)
@@ -54,19 +53,21 @@ export async function POST(request: NextRequest) {
       city: city || undefined,
     }));
 
-  const stored = await appendAnalyticsEvents(events).catch((error) => {
-    console.error("[analytics] store failed", error);
-    return false;
-  });
+  const result = await appendAnalyticsEvents(events);
 
-  if (process.env.ANALYTICS_DEBUG === "1") {
+  if (process.env.ANALYTICS_DEBUG === "1" || !result.ok) {
     console.info(
-      `[analytics] received=${events.length} stored=${stored} country=${country ?? "?"}`,
+      `[analytics] received=${events.length} stored=${result.ok} error=${result.error ?? "none"} country=${country ?? "?"}`,
     );
   }
 
   return NextResponse.json(
-    { ok: true, received: events.length, stored },
+    {
+      ok: true,
+      received: events.length,
+      stored: result.ok,
+      error: result.error ?? null,
+    },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
