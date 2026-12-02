@@ -28,6 +28,9 @@ function createR2Client(forcePathStyle = true) {
     endpoint,
     forcePathStyle,
     credentials: { accessKeyId, secretAccessKey },
+    // R2 rejects the SDK's default CRC32 checksum headers (501 NotImplemented).
+    requestChecksumCalculation: "WHEN_REQUIRED",
+    responseChecksumValidation: "WHEN_REQUIRED",
   });
 }
 
