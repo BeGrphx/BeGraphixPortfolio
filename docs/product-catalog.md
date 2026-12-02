@@ -107,14 +107,33 @@ Ce qui n’est **pas** un produit : une page home, un footer, une police, un gra
 
 ### 12. Analytics Kit “max”
 - **Pourquoi** : savoir ce que les gens regardent vraiment (vidéos, filtres, scroll, temps).
-- **Pensée** : couche maison → Vercel Analytics + batch `/api/analytics` (sink futur PostHog/warehouse).
+- **Pensée** : couche maison → Vercel Analytics + batch `/api/analytics` → R2 NDJSON.
 - **Code** :
   - `lib/analytics/*`
   - `components/analytics/AnalyticsProvider.tsx`
-  - `app/api/analytics/route.ts`
-- **Events** : session, page_view, engagement, scroll_depth, clicks, outbound, vidéo, lightbox, filtres, langue, chapitres, CTA, erreurs, return visitor
-- **Opt-out** : `NEXT_PUBLIC_ANALYTICS_ENABLED=false` ou Do Not Track
+  - `app/api/analytics/route.ts` + `health` + `summary`
+- **Events** : session, page_view, engagement, scroll_depth, clicks, outbound, vidéo, lightbox, filtres, langue, chapitres, CTA, erreurs, return visitor, UTM
+- **Stockage** : Cloudflare R2 (S3 API) ; health probe écriture ; checksums SDK désactivés pour compat R2
+- **Opt-out** : `NEXT_PUBLIC_ANALYTICS_ENABLED=false`
 - **Doc détaillée** : `docs/analytics-kit.md`
+
+### 13. Insights Dashboard (first-party)
+- **Pourquoi** : le client voit ses stats sans GA / cookies tiers — dashboard privé, brandable.
+- **Pensée** :
+  - `/insights` protégé Basic Auth (même lock que Studio)
+  - KPIs : visiteurs uniques, sessions, pages vues, engagement, plays, clics projets
+  - Graphiques : série jour, sources (1ère touche session), pays, appareils, pages, vidéos, filtres, langues
+  - **Règle de comptage** : pays / devices / referrers / langues = **visiteurs uniques** ; pages & plays = **counts**
+  - Attribution source via `document.referrer` + UTM (`?utm_source=instagram`…)
+- **Code** :
+  - `components/insights/InsightsDashboard.tsx`
+  - `app/insights/page.tsx`
+  - `lib/analytics/store.ts` (`summarizeAnalytics`, R2 load/append)
+  - middleware Basic Auth `/insights`
+- **Setup client** : `STUDIO_ACCESS_*` + vars R2 Production + Redeploy
+- **À packager** : thème couleurs dashboard, i18n labels, plages 7/14/30j
+- **Prix indicatif module** : +400–900 € (ou inclus pack Insights)
+- **Dogfood** : https://www.portfolio-begraphix.com/insights
 
 ---
 
@@ -132,7 +151,7 @@ Ce qui n’est **pas** un produit : une page home, un footer, une police, un gra
 
 Ordre recommandé :
 
-1. **Analytics Kit** (fait, dogfood)
+1. **Analytics Kit + Insights Dashboard** (fait, dogfood)
 2. **Chapter Nav** (petit, propre)
 3. **Video Player** (fort différenciant)
 4. **Gallery/Lightbox**
@@ -160,7 +179,7 @@ docs/product-catalog.md  ← ce fichier
 | **Portfolio Motion** | Player + Gallery + Chapter Nav + Filtres | Site créatif clé en main |
 | **Studio Pro** | + Layout CMS + Bulk + Translate | Client autonome |
 | **Media Cloud** | + Pipeline R2 | Coûts Sanity maîtrisés |
-| **Insights** | + Analytics Kit | Pilotage contenu |
+| **Insights** | + Analytics Kit + Dashboard `/insights` | Pilotage contenu (sans GA) |
 
 ---
 
