@@ -12,6 +12,7 @@ import {
   type PointerEvent as ReactPointerEvent,
 } from "react";
 import { useTranslations } from "next-intl";
+import { trackEvent } from "@/lib/analytics";
 
 const PREVIEW_START_SECONDS = 0.02;
 
@@ -69,6 +70,8 @@ export function VideoPlayer({
     width: number;
     height: number;
   } | null>(null);
+  const progressMarks = useRef(new Set<number>());
+  const videoLabel = title || src.split("/").pop() || "video";
 
   const isAdaptive = fit === "auto" || fit === "contain";
   const isPortrait = intrinsicSize
@@ -202,11 +205,13 @@ export function VideoPlayer({
         video.muted = volume === 0;
         await video.play();
         setPlaying(true);
+        trackEvent("video_play", { title: videoLabel, src });
       } catch {
         video.muted = true;
         try {
           await video.play();
           setPlaying(true);
+          trackEvent("video_play", { title: videoLabel, src, muted: true });
         } catch {
           /* autoplay blocked */
         }
@@ -215,9 +220,14 @@ export function VideoPlayer({
       video.pause();
       setPlaying(false);
       setShowControls(true);
+      trackEvent("video_pause", {
+        title: videoLabel,
+        src,
+        time: Math.round(video.currentTime),
+      });
     }
     revealControls();
-  }, [revealControls, volume]);
+  }, [revealControls, src, videoLabel, volume]);
 
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
@@ -237,11 +247,13 @@ export function VideoPlayer({
   const toggleMute = useCallback(() => {
     if (volume > 0) {
       applyVolume(0);
+      trackEvent("video_mute", { title: videoLabel, muted: true });
       return;
     }
     applyVolume(lastVolume.current || 0.85);
+    trackEvent("video_mute", { title: videoLabel, muted: false });
     revealControls();
-  }, [applyVolume, revealControls, volume]);
+  }, [applyVolume, revealControls, videoLabel, volume]);
 
   const onVolumeChange = useCallback(
     (event: ChangeEvent<HTMLInputElement>) => {
@@ -272,6 +284,7 @@ export function VideoPlayer({
       videoEl.webkitDisplayingFullscreen;
 
     if (isActive) {
+      trackEvent("video_fullscreen", { title: videoLabel, active: false });
       if (document.exitFullscreen) {
         void document.exitFullscreen();
       } else if (doc.webkitExitFullscreen) {
@@ -279,6 +292,8 @@ export function VideoPlayer({
       }
       return;
     }
+
+    trackEvent("video_fullscreen", { title: videoLabel, active: true });
 
     if (videoEl.webkitEnterFullscreen) {
       videoEl.webkitEnterFullscreen();
@@ -408,7 +423,26 @@ export function VideoPlayer({
         className={videoClassName}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
-        onTimeUpdate={(e) => setCurrentTime(e.currentTarget.currentTime)}
+        onEnded={() => {
+          setPlaying(false);
+          trackEvent("video_ended", { title: videoLabel, src });
+        }}
+        onTimeUpdate={(e) => {
+          const video = e.currentTarget;
+          setCurrentTime(video.currentTime);
+          if (!video.duration) return;
+          const percent = Math.floor((video.currentTime / video.duration) * 100);
+          for (const mark of [25, 50, 75, 100]) {
+            if (percent >= mark && !progressMarks.current.has(mark)) {
+              progressMarks.current.add(mark);
+              trackEvent("video_progress", {
+                title: videoLabel,
+                src,
+                percent: mark,
+              });
+            }
+          }
+        }}
         onDurationChange={(e) => setDuration(e.currentTarget.duration)}
         onProgress={(e) => {
           const video = e.currentTarget;

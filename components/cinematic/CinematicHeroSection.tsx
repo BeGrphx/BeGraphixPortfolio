@@ -3,6 +3,7 @@
 import { Calendar, Clapperboard, Sparkles, ChevronLeft, ChevronRight, Play } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "@/i18n/navigation";
+import { trackEvent } from "@/lib/analytics";
 import { BlurFadeUp } from "./BlurFadeUp";
 
 interface CinematicBackdropProps {
@@ -104,10 +105,12 @@ export function CinematicHeroSection({
   projectsCountLabel,
 }: CinematicHeroSectionProps) {
   const scrollToProjects = () => {
+    trackEvent("cta_click", { cta: "watch_projects" });
     document.getElementById("projects")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const scrollToTop = () => {
+    trackEvent("cta_click", { cta: "previous" });
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
@@ -153,6 +156,7 @@ export function CinematicHeroSection({
                 <div className="flex flex-wrap gap-3 sm:gap-4">
                   <button
                     type="button"
+                    data-track="cta:watch_projects"
                     onClick={scrollToProjects}
                     className="inline-flex items-center gap-2 rounded-full bg-white px-6 py-2.5 text-sm font-medium text-black transition-colors hover:bg-gray-200 sm:px-8 sm:py-3 sm:text-base"
                   >
@@ -161,6 +165,8 @@ export function CinematicHeroSection({
                   </button>
                   <Link
                     href="/about"
+                    data-track="cta:learn_more"
+                    onClick={() => trackEvent("cta_click", { cta: "learn_more" })}
                     className="liquid-glass inline-flex items-center rounded-full px-6 py-2.5 text-sm font-medium text-white sm:px-8 sm:py-3 sm:text-base"
                   >
                     {learnMoreLabel}
