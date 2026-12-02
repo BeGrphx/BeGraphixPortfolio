@@ -14,15 +14,20 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 function protectStudio(request: NextRequest): NextResponse {
-  const user = process.env.STUDIO_ACCESS_USER ?? "begraphix";
-  const password = process.env.STUDIO_ACCESS_PASSWORD;
+  const user =
+    process.env.STUDIO_ACCESS_USER ??
+    process.env.STUDIO_BASIC_AUTH_USER ??
+    "begraphix";
+  const password =
+    process.env.STUDIO_ACCESS_PASSWORD ??
+    process.env.STUDIO_BASIC_AUTH_PASSWORD;
 
   if (!password) {
     if (process.env.NODE_ENV === "development") {
       return NextResponse.next();
     }
     return new NextResponse(
-      "Studio verrouille: ajoute STUDIO_ACCESS_PASSWORD sur Vercel puis redeploie.",
+      "Acces verrouille: ajoute STUDIO_ACCESS_PASSWORD sur Vercel (Production) puis Redeploy.",
       { status: 503 },
     );
   }
@@ -50,6 +55,15 @@ function protectStudio(request: NextRequest): NextResponse {
 
 export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
+
+  // Locale-prefixed insights URLs -> canonical /insights
+  const localeInsights = pathname.match(/^\/(fr|en|es)\/insights\/?$/);
+  if (localeInsights) {
+    const url = request.nextUrl.clone();
+    url.pathname = "/insights";
+    return NextResponse.redirect(url);
+  }
+
   if (pathname.startsWith("/studio") || pathname.startsWith("/insights")) {
     return protectStudio(request);
   }

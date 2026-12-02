@@ -5,12 +5,17 @@ import {
 } from "@/lib/analytics/store";
 
 function isAuthorized(request: NextRequest): boolean {
-  const password = process.env.STUDIO_ACCESS_PASSWORD;
+  const password =
+    process.env.STUDIO_ACCESS_PASSWORD ??
+    process.env.STUDIO_BASIC_AUTH_PASSWORD;
   if (!password) {
     return process.env.NODE_ENV === "development";
   }
 
-  const user = process.env.STUDIO_ACCESS_USER ?? "begraphix";
+  const user =
+    process.env.STUDIO_ACCESS_USER ??
+    process.env.STUDIO_BASIC_AUTH_USER ??
+    "begraphix";
   const authorization = request.headers.get("authorization");
   if (!authorization?.startsWith("Basic ")) return false;
 
