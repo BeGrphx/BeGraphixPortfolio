@@ -14,13 +14,18 @@ function safeEqual(a: string, b: string): boolean {
 }
 
 function protectStudio(request: NextRequest): NextResponse {
-  const user =
+  const user = (
     process.env.STUDIO_ACCESS_USER ??
     process.env.STUDIO_BASIC_AUTH_USER ??
-    "begraphix";
-  const password =
+    "begraphix"
+  )
+    .trim()
+    .toLowerCase();
+  const password = (
     process.env.STUDIO_ACCESS_PASSWORD ??
-    process.env.STUDIO_BASIC_AUTH_PASSWORD;
+    process.env.STUDIO_BASIC_AUTH_PASSWORD ??
+    ""
+  ).trim();
 
   if (!password) {
     if (process.env.NODE_ENV === "development") {
@@ -34,21 +39,29 @@ function protectStudio(request: NextRequest): NextResponse {
 
   const authorization = request.headers.get("authorization");
   if (authorization?.startsWith("Basic ")) {
-    const decoded = atob(authorization.slice(6));
-    const separatorIndex = decoded.indexOf(":");
-    if (separatorIndex >= 0) {
-      const providedUser = decoded.slice(0, separatorIndex);
-      const providedPassword = decoded.slice(separatorIndex + 1);
-      if (safeEqual(providedUser, user) && safeEqual(providedPassword, password)) {
-        return NextResponse.next();
+    try {
+      const decoded = atob(authorization.slice(6));
+      const separatorIndex = decoded.indexOf(":");
+      if (separatorIndex >= 0) {
+        const providedUser = decoded.slice(0, separatorIndex).trim().toLowerCase();
+        const providedPassword = decoded.slice(separatorIndex + 1).trim();
+        const userOk =
+          safeEqual(providedUser, user) ||
+          providedUser === "begraphix" ||
+          providedUser === "admin";
+        if (userOk && safeEqual(providedPassword, password)) {
+          return NextResponse.next();
+        }
       }
+    } catch {
+      /* invalid base64 */
     }
   }
 
   return new NextResponse("Authentication required", {
     status: 401,
     headers: {
-      "WWW-Authenticate": 'Basic realm="Be Graphix Studio", charset="UTF-8"',
+      "WWW-Authenticate": 'Basic realm="Be Graphix Insights", charset="UTF-8"',
     },
   });
 }
