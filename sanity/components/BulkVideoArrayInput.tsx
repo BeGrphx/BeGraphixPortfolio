@@ -57,7 +57,8 @@ export function createBulkVideoArrayInput({
           const newItems = uploaded.map((asset, index) => ({
             _type: itemType,
             _key: randomKey(),
-            title: videos[index]?.name.replace(/\.[^.]+$/, "") || "Vidéo",
+            // Leave empty so Studio "Titre" can be set to a clean label (not the raw filename).
+            title: undefined,
             videoFile: {
               _type: "file" as const,
               asset: {

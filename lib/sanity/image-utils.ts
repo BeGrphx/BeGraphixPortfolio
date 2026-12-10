@@ -34,7 +34,12 @@ export function buildImageSrc(
   image: SanityGalleryImage,
   maxWidth = 1920,
 ): string {
-  return urlFor(image).width(maxWidth).fit("max").auto("format").url();
+  return urlFor(image)
+    .width(maxWidth)
+    .fit("max")
+    .auto("format")
+    .quality(90)
+    .url();
 }
 
 export const LIGHTBOX_MAX_WIDTH = 2560;
