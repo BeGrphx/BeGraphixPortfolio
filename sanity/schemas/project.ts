@@ -236,8 +236,10 @@ export const project = defineType({
           fields: [
             defineField({
               name: "title",
-              title: "Titre (optionnel)",
+              title: "Titre affiché sur le site",
               type: "string",
+              description:
+                "C’est ce texte qui apparaît au-dessus du lecteur. Pas le nom du fichier.",
             }),
             defineField({
               name: "videoFile",
@@ -259,11 +261,19 @@ export const project = defineType({
             }),
           ],
           preview: {
-            select: { title: "title", videoUrl: "videoUrl" },
-            prepare({ title, videoUrl }) {
+            select: {
+              title: "title",
+              videoUrl: "videoUrl",
+              fileName: "videoFile.asset.originalFilename",
+            },
+            prepare({ title, videoUrl, fileName }) {
               return {
-                title: title || "Vidéo",
-                subtitle: videoUrl ? "URL externe" : "Fichier uploadé",
+                title: title?.trim() || "Sans titre (clique pour éditer)",
+                subtitle: title?.trim()
+                  ? videoUrl
+                    ? "URL externe"
+                    : "Fichier uploadé"
+                  : fileName || "Ajoute un titre affiché",
               };
             },
           },
