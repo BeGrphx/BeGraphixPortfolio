@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "next lint",
     "media:process": "node scripts/process-sanity-media.mjs",
-    "media:check": "node scripts/check-media-pipeline-setup.mjs"
+    "media:check": "node scripts/check-media-pipeline-setup.mjs",
+    "i18n:translate": "node scripts/auto-translate-locales.mjs"
   },
   "dependencies": {
     "@aws-sdk/client-s3": "^3.1085.0",
