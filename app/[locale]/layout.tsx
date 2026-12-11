@@ -16,7 +16,7 @@ export default async function LocaleLayout({
   params: Promise<{ locale: string }>;
 }) {
   const { locale } = await params;
-  if (!routing.locales.includes(locale as "fr" | "en" | "es")) {
+  if (!routing.locales.includes(locale as "fr" | "en" | "de")) {
     notFound();
   }
 

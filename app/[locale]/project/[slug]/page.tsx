@@ -42,7 +42,7 @@ export async function generateStaticParams() {
   }
 }
 
-const routingLocales = ["fr", "en", "es"] as const;
+const routingLocales = ["fr", "en", "de"] as const;
 
 export async function generateMetadata({
   params,

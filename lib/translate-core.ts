@@ -1,4 +1,4 @@
-export type Target = "en" | "es";
+export type Target = "en" | "de";
 
 const MYMEMORY_MAX = 450;
 
@@ -57,7 +57,7 @@ export async function translateWithDeepL(
   const key = process.env.DEEPL_AUTH_KEY;
   if (!key) throw new Error("No DeepL key");
 
-  const targetLang = target === "en" ? "EN" : "ES";
+  const targetLang = target === "en" ? "EN" : "DE";
   const res = await fetch("https://api-free.deepl.com/v2/translate", {
     method: "POST",
     headers: {

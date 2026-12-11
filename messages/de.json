@@ -1,0 +1,155 @@
+{
+  "nav": {
+    "work": "Arbeit",
+    "about": "Über mich"
+  },
+  "home": {
+    "eyebrow": "Motion Design · KI-Video",
+    "titleLine1": "Visuelle Kreationen",
+    "titleLine2": "animiert & erweitert",
+    "subtitle": "Motion Designer & KI-Video-Creator — professionelle Arbeiten und persönliche Experimente.",
+    "intro": "Nach einem Weg durch visuelle Kommunikation, Game Design, 3D und künstliche Intelligenz habe ich meinen Fokus gefunden: Bilder, die sprechen, Kampagnen, die wirken, und Welten, die bleiben. Minimalistisch in der Form, maximal im Impact. Mit mir bleiben deine Projekte nicht unbemerkt.",
+    "quote": "Prokrastination ist der Mord an allen Zielen.",
+    "keywordColumns": [
+      ["Visuelle Kampagne", "Creative AI", "Grafische Emotion"],
+      ["Erinnerungswürdige Videos", "High-Quality Rendering"],
+      ["Blick fürs Detail"],
+      ["Emotionale Kreation", "Stärkere Präsenz", "3D-Rendering"]
+    ],
+    "chronological": "Chronologische Reihenfolge",
+    "noProjects": "Noch keine Projekte.",
+    "addViaStudio": "Projekte über Sanity Studio hinzufügen.",
+    "noCategory": "Keine Projekte in dieser Kategorie.",
+    "noShowreel": "Erstelle im Sanity Studio ein Projekt vom Typ « Showreel ».",
+    "noShowreelVideo": "Füge dem Showreel-Projekt ein MP4-Video hinzu."
+  },
+  "filter": {
+    "showreel": "Showreel",
+    "professional": "Professionell",
+    "personal": "Persönlich"
+  },
+  "project": {
+    "back": "Zurück",
+    "home": "Start",
+    "invalidUrl": "Ungültige URL",
+    "watchOn": "Ansehen auf {platform}",
+    "viewMoreInstagram": "Mehr auf Instagram ansehen",
+    "platforms": {
+      "instagram": "Instagram",
+      "linkedin": "LinkedIn",
+      "external": "dem Link"
+    },
+    "duration": "Dauer",
+    "downloadPdf": "PDF herunterladen",
+    "chapters": {
+      "navigation": "Projektkarte",
+      "video": "Filme",
+      "story": "Das Projekt",
+      "gallery": "Galerie",
+      "document": "Dokument",
+      "media": "Mehr"
+    }
+  },
+  "about": {
+    "contact": "Kontakt",
+    "title": "Ich bin Tom Rivier, Gründer von Be Graphi'x",
+    "intro": "Seit 2023 spezialisiere ich mich auf KI-gestützte Videoproduktion und verbinde klassisches Handwerk mit neuen Technologien, um visuelle Inhalte neu zu denken.",
+    "backgroundHeading": "Mein Werdegang",
+    "backgroundItems": [
+      "Freelancer (Be Graphi'x, seit 2023) – Inhalte für Be Quiet, Ganstères, Human2AI: KI-Bilder und -Videos, Social Content, Events",
+      "Produktionsassistent (befristet bei Fab&Fab, 5 Wochen) – Schnitt, visuelle Gestaltung, Mitarbeit an AV-Produktionen",
+      "Fast ein Jahr intensive Erfahrung in der KI-Videoproduktion",
+      "Ausbildung: Baccalauréat Grafikdesign (Visuelle Kommunikation) + Spezialisierung AI Graphic Design (MJM Design School)"
+    ],
+    "expertiseHeading": "Meine Expertise",
+    "expertiseCategories": [
+      {
+        "title": "Grafikdesign",
+        "items": [
+          "Visuelle Identität, Publishing, Print, Social Media",
+          "Volle Adobe-Suite (Photoshop, Illustrator, InDesign)"
+        ]
+      },
+      {
+        "title": "Motion & Video",
+        "items": [
+          "Animation, Storytelling, dynamischer Schnitt",
+          "Premiere Pro, After Effects",
+          "Talking Heads mit Voice Cloning",
+          "Mehrsprachige Videoproduktion"
+        ]
+      },
+      {
+        "title": "3D & Rendering",
+        "items": [
+          "Architekturvisualisierung, Modellierung, Atmosphäre",
+          "Cinema 4D, 3DS Max, Sketchup, Revit, Twinmotion, Lumion, D5 Render, Redshift"
+        ]
+      },
+      {
+        "title": "Creative AI",
+        "items": [
+          "Bildgenerierung: Midjourney, Nano Banana Pro und mehr",
+          "KI-Video: Runway, Kling, Sora",
+          "Prompt Design und Optimierung",
+          "ChatGPT, Claude"
+        ]
+      }
+    ],
+    "agencyHeading": "Was ich deiner Agentur bringe",
+    "agencyItems": [
+      "Produkt- und Markenvideos",
+      "Dynamische, starke Packshots",
+      "Social Content (Reels, TikTok, Stories)",
+      "Schnell anpassbare Video-Ads",
+      "Animationen und Motion Design",
+      "KI-Avatare und Voiceovers",
+      "Video-Prototyping zur Konzeptvalidierung"
+    ],
+    "addedValueHeading": "Mein Mehrwert",
+    "addedValueItems": [
+      {
+        "label": "Tempo",
+        "description": "Beschleunigte Content-Produktion durch KI"
+      },
+      {
+        "label": "Kreativität",
+        "description": "Neue Ästhetiken, die klassisch kaum möglich sind"
+      },
+      {
+        "label": "Effizienz",
+        "description": "Optimierte Zeitpläne und Budgets"
+      },
+      {
+        "label": "Vielseitigkeit",
+        "description": "Von der Idee bis zum Final Cut – der Blick aufs ganze Projekt"
+      }
+    ],
+    "closing": "Bei Be Graphi'x verbinde ich technisches Können mit künstlerischer Vision für den Video-Content moderner Marken. KI ist nicht nur ein Tool — sie ist eine neue Art zu schaffen.",
+    "tagline": "Dein kreativer Partner, um die Videoproduktion mit künstlicher Intelligenz zu beschleunigen."
+  },
+  "footer": {
+    "rights": "Alle Rechte vorbehalten"
+  },
+  "loader": {
+    "loading": "Laden"
+  },
+  "theme": {
+    "light": "Hell",
+    "dark": "Dunkel"
+  },
+  "videoPlayer": {
+    "play": "Video abspielen",
+    "pause": "Pause",
+    "progress": "Fortschritt",
+    "mute": "Stumm",
+    "unmute": "Ton an",
+    "muted": "Stumm",
+    "sound": "Ton",
+    "volume": "Lautstärke",
+    "playControl": "Play",
+    "fullscreen": "Vollbild",
+    "exitFullscreen": "Beenden",
+    "exitFullscreenAria": "Vollbild beenden"
+  }
+}

@@ -70,10 +70,17 @@ export default function middleware(request: NextRequest) {
   const { pathname } = request.nextUrl;
 
   // Locale-prefixed insights URLs -> canonical /insights
-  const localeInsights = pathname.match(/^\/(fr|en|es)\/insights\/?$/);
+  const localeInsights = pathname.match(/^\/(fr|en|de)\/insights\/?$/);
   if (localeInsights) {
     const url = request.nextUrl.clone();
     url.pathname = "/insights";
+    return NextResponse.redirect(url);
+  }
+
+  // Spanish removed — send old /es links to German (or home locale path).
+  if (pathname === "/es" || pathname.startsWith("/es/")) {
+    const url = request.nextUrl.clone();
+    url.pathname = pathname.replace(/^\/es(?=\/|$)/, "/de");
     return NextResponse.redirect(url);
   }
 
@@ -87,7 +94,7 @@ export default function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     "/",
-    "/(fr|en|es)/:path*",
+    "/(fr|en|de|es)/:path*",
     "/studio",
     "/studio/:path*",
     "/insights",

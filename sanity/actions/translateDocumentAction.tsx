@@ -5,12 +5,12 @@ import { type DocumentActionComponent, useClient } from "sanity";
 interface LocalizedField {
   fr?: string;
   en?: string;
-  es?: string;
+  de?: string;
 }
 
 async function translateText(
   text: string,
-  target: "EN" | "ES",
+  target: "EN" | "DE",
 ): Promise<string> {
   const res = await fetch("/api/translate", {
     method: "POST",
@@ -26,11 +26,11 @@ async function translateLocalized(
   value: LocalizedField | undefined,
 ): Promise<LocalizedField | undefined> {
   if (!value?.fr) return value;
-  const [en, es] = await Promise.all([
+  const [en, de] = await Promise.all([
     value.en ? Promise.resolve(value.en) : translateText(value.fr, "EN"),
-    value.es ? Promise.resolve(value.es) : translateText(value.fr, "ES"),
+    value.de ? Promise.resolve(value.de) : translateText(value.fr, "DE"),
   ]);
-  return { fr: value.fr, en, es };
+  return { fr: value.fr, en, de };
 }
 
 export const translateDocumentAction: DocumentActionComponent = (props) => {
@@ -75,7 +75,7 @@ export const translateDocumentAction: DocumentActionComponent = (props) => {
   if (type !== "project" && type !== "about") return null;
 
   return {
-    label: isRunning ? "Traduction…" : "Traduire EN / ES",
+    label: isRunning ? "Traduction…" : "Traduire EN / DE",
     icon: TranslateIcon,
     disabled: isRunning,
     onHandle: handle,

@@ -5,7 +5,7 @@ import { translateTextServer } from "./translate-server";
 export interface LocalizedValue {
   fr?: string;
   en?: string;
-  es?: string;
+  de?: string;
 }
 
 export function getLocalized(
@@ -14,12 +14,12 @@ export function getLocalized(
 ): string {
   if (!value) return "";
   if (typeof value === "string") return value;
-  return value[locale] || value.fr || value.en || value.es || "";
+  return value[locale] || value.fr || value.en || value.de || "";
 }
 
 const cachedTranslate = (text: string, locale: Locale) =>
   unstable_cache(
-    async () => translateTextServer(text, locale as "en" | "es"),
+    async () => translateTextServer(text, locale as "en" | "de"),
     [`auto-translate`, text, locale],
     { revalidate: 86400 },
   )();
@@ -36,7 +36,7 @@ export async function getLocalizedAuto(
 
   if (value[locale]?.trim()) return value[locale]!;
   if (locale === "fr") return value.fr || "";
-  if (!value.fr?.trim()) return value.en || value.es || "";
+  if (!value.fr?.trim()) return value.en || value.de || "";
 
   const translated = await cachedTranslate(value.fr, locale);
   if (
@@ -50,5 +50,5 @@ export async function getLocalizedAuto(
 
 export function hasLocalizedContent(value: LocalizedValue | undefined): boolean {
   if (!value) return false;
-  return Boolean(value.fr || value.en || value.es);
+  return Boolean(value.fr || value.en || value.de);
 }

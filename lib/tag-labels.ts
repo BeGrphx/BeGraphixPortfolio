@@ -1,19 +1,19 @@
 import type { Locale } from "@/i18n/routing";
 
 const TAG_LABELS: Record<string, Record<Locale, string>> = {
-  PUB: { fr: "Pub", en: "Ad", es: "Publicidad" },
-  TV: { fr: "TV", en: "TV", es: "TV" },
-  CLIP: { fr: "Clip", en: "Music video", es: "Videoclip" },
-  VFX: { fr: "VFX", en: "VFX", es: "VFX" },
-  PHARMA: { fr: "Pharma", en: "Pharma", es: "Farmacéutica" },
-  SHOWREEL: { fr: "Showreel", en: "Showreel", es: "Showreel" },
+  PUB: { fr: "Pub", en: "Ad", de: "Werbung" },
+  TV: { fr: "TV", en: "TV", de: "TV" },
+  CLIP: { fr: "Clip", en: "Music video", de: "Musikvideo" },
+  VFX: { fr: "VFX", en: "VFX", de: "VFX" },
+  PHARMA: { fr: "Pharma", en: "Pharma", de: "Pharma" },
+  SHOWREEL: { fr: "Showreel", en: "Showreel", de: "Showreel" },
   "MOTION DESIGN": {
     fr: "Motion Design",
     en: "Motion Design",
-    es: "Motion Design",
+    de: "Motion Design",
   },
-  "VIDÉO IA": { fr: "Vidéo IA", en: "AI Video", es: "Vídeo IA" },
-  "VIDEO IA": { fr: "Vidéo IA", en: "AI Video", es: "Vídeo IA" },
+  "VIDÉO IA": { fr: "Vidéo IA", en: "AI Video", de: "KI-Video" },
+  "VIDEO IA": { fr: "Vidéo IA", en: "AI Video", de: "KI-Video" },
 };
 
 function normalizeTagKey(tag: string) {

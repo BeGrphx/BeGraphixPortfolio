@@ -18,8 +18,8 @@ export const localizedString = defineType({
       rows: 2,
     }),
     defineField({
-      name: "es",
-      title: "Español",
+      name: "de",
+      title: "Deutsch",
       type: "text",
       rows: 2,
     }),
@@ -45,8 +45,8 @@ export const localizedText = defineType({
       rows: 6,
     }),
     defineField({
-      name: "es",
-      title: "Español",
+      name: "de",
+      title: "Deutsch",
       type: "text",
       rows: 6,
     }),

@@ -12,7 +12,7 @@ export async function POST(request: NextRequest) {
   };
   const paths = Array.from(
     new Set(
-      (body.paths?.length ? body.paths : ["/fr", "/en", "/es"]).map((path) =>
+      (body.paths?.length ? body.paths : ["/fr", "/en", "/de"]).map((path) =>
         path.startsWith("/") ? path : `/${path}`,
       ),
     ),
