@@ -201,7 +201,7 @@ export function InsightsDashboard() {
     setLoading(true);
     setError(null);
 
-    fetch(`/api/analytics/summary?days=${days}`, { cache: "no-store" })
+    fetch(`/api/analytics/summary?days=${days}`)
       .then(async (response) => {
         if (response.status === 401) {
           throw new Error("Non autorisé — reconnecte-toi (Basic Auth).");
@@ -272,9 +272,9 @@ export function InsightsDashboard() {
         </div>
       ) : null}
 
-      {loading ? (
+      {loading && !data ? (
         <p className="text-white/50">Chargement…</p>
-      ) : error ? (
+      ) : error && !data ? (
         <p className="rounded-xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
           {error}
         </p>

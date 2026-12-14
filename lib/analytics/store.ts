@@ -125,6 +125,65 @@ async function readObjectText(
   return (await result.Body?.transformToString()) ?? "";
 }
 
+async function listKeys(
+  client: S3Client,
+  bucket: string,
+  prefix: string,
+): Promise<string[]> {
+  const keys: string[] = [];
+  let continuationToken: string | undefined;
+  do {
+    const listed = await client.send(
+      new ListObjectsV2Command({
+        Bucket: bucket,
+        Prefix: prefix,
+        ContinuationToken: continuationToken,
+        MaxKeys: 1000,
+      }),
+    );
+    for (const item of listed.Contents ?? []) {
+      if (item.Key) keys.push(item.Key);
+    }
+    continuationToken = listed.IsTruncated
+      ? listed.NextContinuationToken
+      : undefined;
+  } while (continuationToken);
+  return keys;
+}
+
+async function mapPool<T, R>(
+  items: T[],
+  concurrency: number,
+  worker: (item: T) => Promise<R>,
+): Promise<R[]> {
+  const results = new Array<R>(items.length);
+  let next = 0;
+  async function run() {
+    while (next < items.length) {
+      const index = next;
+      next += 1;
+      results[index] = await worker(items[index]);
+    }
+  }
+  await Promise.all(
+    Array.from({ length: Math.min(concurrency, items.length) }, () => run()),
+  );
+  return results;
+}
+
+function parseNdjson(text: string): StoredAnalyticsEvent[] {
+  const events: StoredAnalyticsEvent[] = [];
+  for (const line of text.split("\n")) {
+    if (!line.trim()) continue;
+    try {
+      events.push(JSON.parse(line) as StoredAnalyticsEvent);
+    } catch {
+      /* skip bad line */
+    }
+  }
+  return events;
+}
+
 export async function loadAnalyticsEvents(
   days = 14,
 ): Promise<StoredAnalyticsEvent[]> {
@@ -132,46 +191,24 @@ export async function loadAnalyticsEvents(
   const bucket = getBucket();
   if (!client || !bucket) return [];
 
-  const events: StoredAnalyticsEvent[] = [];
   const now = new Date();
-
-  for (let offset = 0; offset < days; offset += 1) {
+  const prefixes = Array.from({ length: days }, (_, offset) => {
     const date = new Date(now);
     date.setUTCDate(now.getUTCDate() - offset);
-    const day = dayKey(date);
-    const prefix = prefixForDay(day);
+    return prefixForDay(dayKey(date));
+  });
 
-    let continuationToken: string | undefined;
-    do {
-      const listed = await client.send(
-        new ListObjectsV2Command({
-          Bucket: bucket,
-          Prefix: prefix,
-          ContinuationToken: continuationToken,
-          MaxKeys: 200,
-        }),
-      );
+  const keyGroups = await Promise.all(
+    prefixes.map((prefix) => listKeys(client, bucket, prefix)),
+  );
+  const keys = keyGroups.flat();
+  if (!keys.length) return [];
 
-      for (const item of listed.Contents ?? []) {
-        if (!item.Key) continue;
-        const text = await readObjectText(client, bucket, item.Key);
-        for (const line of text.split("\n")) {
-          if (!line.trim()) continue;
-          try {
-            events.push(JSON.parse(line) as StoredAnalyticsEvent);
-          } catch {
-            /* skip bad line */
-          }
-        }
-      }
+  const batches = await mapPool(keys, 24, (key) =>
+    readObjectText(client, bucket, key).then(parseNdjson).catch(() => []),
+  );
 
-      continuationToken = listed.IsTruncated
-        ? listed.NextContinuationToken
-        : undefined;
-    } while (continuationToken);
-  }
-
-  return events;
+  return batches.flat();
 }
 
 function bump(map: Map<string, number>, key: string, amount = 1) {
