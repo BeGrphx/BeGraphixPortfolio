@@ -32,6 +32,28 @@ interface VideoPlayerProps {
   className?: string;
 }
 
+function SkipArrowIcon({
+  direction,
+  className = "h-4 w-4",
+}: {
+  direction: "back" | "forward";
+  className?: string;
+}) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      className={`fill-none stroke-current stroke-[1.75] ${className}`}
+      aria-hidden
+    >
+      <path
+        d={direction === "back" ? "M15 5 8 12l7 7" : "M9 5l7 7-7 7"}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
 function PlayTriangleIcon({ className = "h-7 w-7" }: { className?: string }) {
   return (
     <svg
@@ -576,6 +598,18 @@ export function VideoPlayer({
               data-video-control
               onClick={(event) => {
                 event.stopPropagation();
+                skipBy(-5);
+              }}
+              className="pointer-events-auto flex h-10 w-8 shrink-0 items-center justify-center text-white/70 transition-colors hover:text-white sm:h-8"
+              aria-label={t("back5")}
+            >
+              <SkipArrowIcon direction="back" />
+            </button>
+            <button
+              type="button"
+              data-video-control
+              onClick={(event) => {
+                event.stopPropagation();
                 void togglePlay();
               }}
               className={`pointer-events-auto flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-white/20 bg-white/10 text-white/90 transition-colors hover:bg-white/20 sm:h-8 sm:w-8 ${
@@ -594,24 +628,12 @@ export function VideoPlayer({
               data-video-control
               onClick={(event) => {
                 event.stopPropagation();
-                skipBy(-5);
-              }}
-              className="pointer-events-auto shrink-0 text-[10px] uppercase tracking-[0.12em] text-white/60 transition-colors hover:text-white sm:text-xs sm:tracking-[0.14em]"
-              aria-label={t("back5")}
-            >
-              −5s
-            </button>
-            <button
-              type="button"
-              data-video-control
-              onClick={(event) => {
-                event.stopPropagation();
                 skipBy(5);
               }}
-              className="pointer-events-auto shrink-0 text-[10px] uppercase tracking-[0.12em] text-white/60 transition-colors hover:text-white sm:text-xs sm:tracking-[0.14em]"
+              className="pointer-events-auto flex h-10 w-8 shrink-0 items-center justify-center text-white/70 transition-colors hover:text-white sm:h-8"
               aria-label={t("forward5")}
             >
-              +5s
+              <SkipArrowIcon direction="forward" />
             </button>
 
             <div className="hidden min-w-0 flex-1 items-center gap-2 sm:flex sm:max-w-[180px]">
