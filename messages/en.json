@@ -7,7 +7,7 @@
     "eyebrow": "Motion Design · AI Video",
     "titleLine1": "Visual creations",
     "titleLine2": "animated & augmented",
-    "subtitle": "Motion designer & AI video creator — professional work and personal explorations.",
+    "subtitle": "Motion designer & AI video creator. Professional work and personal explorations.",
     "intro": "After a journey through visual communication, game design, 3D, and artificial intelligence, I found my path: crafting images that speak, campaigns that resonate, and worlds that leave a lasting impression. Minimalist in form, maximalist in impact. With me, your projects won't go unnoticed.",
     "quote": "Procrastination is the assassination of all destinations.",
     "keywordColumns": [
@@ -148,6 +148,8 @@
     "sound": "Sound",
     "volume": "Volume",
     "playControl": "Play",
+    "back5": "Back 5 seconds",
+    "forward5": "Forward 5 seconds",
     "fullscreen": "Fullscreen",
     "exitFullscreen": "Exit",
     "exitFullscreenAria": "Exit fullscreen"

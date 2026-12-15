@@ -278,7 +278,9 @@ export function summarizeAnalytics(events: StoredAnalyticsEvent[]) {
     const visitorId = String(props.visitorId ?? "");
     const sessionId = String(props.sessionId ?? "");
     const path = String(props.path ?? "");
-    const referrer = normalizeReferrer(String(props.referrer ?? "direct"));
+    const utmSource = String(props.utm_source ?? "").trim().toLowerCase();
+    const referrer =
+      utmSource || normalizeReferrer(String(props.referrer ?? "direct"));
     const device = String(props.device ?? "unknown");
     const locale = String(props.locale ?? "unknown");
     const country = event.country || String(props.country ?? "");

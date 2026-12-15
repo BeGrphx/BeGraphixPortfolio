@@ -7,7 +7,7 @@
     "eyebrow": "Motion Design · KI-Video",
     "titleLine1": "Visuelle Kreationen",
     "titleLine2": "animiert & erweitert",
-    "subtitle": "Motion Designer & KI-Video-Creator — professionelle Arbeiten und persönliche Experimente.",
+    "subtitle": "Motion Designer & KI-Video-Creator. Professionelle Arbeiten und persönliche Experimente.",
     "intro": "Nach einem Weg durch visuelle Kommunikation, Game Design, 3D und künstliche Intelligenz habe ich meinen Fokus gefunden: Bilder, die sprechen, Kampagnen, die wirken, und Welten, die bleiben. Minimalistisch in der Form, maximal im Impact. Mit mir bleiben deine Projekte nicht unbemerkt.",
     "quote": "Prokrastination ist der Mord an allen Zielen.",
     "keywordColumns": [
@@ -148,6 +148,8 @@
     "sound": "Ton",
     "volume": "Lautstärke",
     "playControl": "Play",
+    "back5": "5 Sekunden zurück",
+    "forward5": "5 Sekunden vor",
     "fullscreen": "Vollbild",
     "exitFullscreen": "Beenden",
     "exitFullscreenAria": "Vollbild beenden"

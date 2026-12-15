@@ -7,7 +7,7 @@
     "eyebrow": "Motion Design · Vidéo IA",
     "titleLine1": "Créations visuelles",
     "titleLine2": "animées & augmentées",
-    "subtitle": "Motion designer & créateur vidéo IA — projets professionnels et explorations personnelles.",
+    "subtitle": "Motion designer & créateur vidéo IA. Projets professionnels et explorations personnelles.",
     "intro": "Après un parcours en communication visuelle, game design, 3D et intelligence artificielle, j'ai trouvé ma voie : créer des images qui parlent, des campagnes qui résonnent et des univers qui marquent les esprits. Minimaliste dans la forme, maximaliste dans l'impact. Avec moi, vos projets ne passeront pas inaperçus.",
     "quote": "La procrastination est l'assassinat de toutes les destinations.",
     "keywordColumns": [
@@ -148,6 +148,8 @@
     "sound": "Son",
     "volume": "Volume",
     "playControl": "Lecture",
+    "back5": "Reculer de 5 secondes",
+    "forward5": "Avancer de 5 secondes",
     "fullscreen": "Plein écran",
     "exitFullscreen": "Réduire",
     "exitFullscreenAria": "Quitter le plein écran"

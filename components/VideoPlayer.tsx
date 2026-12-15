@@ -229,6 +229,21 @@ export function VideoPlayer({
     revealControls();
   }, [revealControls, src, videoLabel, volume]);
 
+  const skipBy = useCallback(
+    (seconds: number) => {
+      const video = videoRef.current;
+      if (!video) return;
+      const next = Math.min(
+        video.duration || 0,
+        Math.max(0, video.currentTime + seconds),
+      );
+      video.currentTime = next;
+      setCurrentTime(next);
+      revealControls();
+    },
+    [revealControls],
+  );
+
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent) => {
       const container = containerRef.current;
@@ -238,11 +253,19 @@ export function VideoPlayer({
         event.preventDefault();
         togglePlay();
       }
+      if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        skipBy(-5);
+      }
+      if (event.key === "ArrowRight") {
+        event.preventDefault();
+        skipBy(5);
+      }
     };
 
     document.addEventListener("keydown", onKeyDown);
     return () => document.removeEventListener("keydown", onKeyDown);
-  }, [togglePlay]);
+  }, [skipBy, togglePlay]);
 
   const toggleMute = useCallback(() => {
     if (volume > 0) {
@@ -565,6 +588,30 @@ export function VideoPlayer({
               ) : (
                 <PlayTriangleIcon className="h-3.5 w-3.5" />
               )}
+            </button>
+            <button
+              type="button"
+              data-video-control
+              onClick={(event) => {
+                event.stopPropagation();
+                skipBy(-5);
+              }}
+              className="pointer-events-auto shrink-0 text-[10px] uppercase tracking-[0.12em] text-white/60 transition-colors hover:text-white sm:text-xs sm:tracking-[0.14em]"
+              aria-label={t("back5")}
+            >
+              −5s
+            </button>
+            <button
+              type="button"
+              data-video-control
+              onClick={(event) => {
+                event.stopPropagation();
+                skipBy(5);
+              }}
+              className="pointer-events-auto shrink-0 text-[10px] uppercase tracking-[0.12em] text-white/60 transition-colors hover:text-white sm:text-xs sm:tracking-[0.14em]"
+              aria-label={t("forward5")}
+            >
+              +5s
             </button>
 
             <div className="hidden min-w-0 flex-1 items-center gap-2 sm:flex sm:max-w-[180px]">
