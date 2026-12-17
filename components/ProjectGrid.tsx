@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useLenis } from "lenis/react";
 import {
   Suspense,
@@ -15,9 +16,12 @@ import { useTranslations } from "next-intl";
 import type { Locale } from "@/i18n/routing";
 import type { ProjectWithDisplay } from "@/lib/sanity/queries";
 import { getScrollY, restoreScrollPosition } from "@/lib/scroll";
-import { FilteredProjectGrid } from "./FilteredProjectGrid";
 import { ProjectFilter, type FilterValue } from "./ProjectFilter";
 import { ShowreelList } from "./ShowreelList";
+
+const FilteredProjectGrid = dynamic(() =>
+  import("./FilteredProjectGrid").then((mod) => mod.FilteredProjectGrid),
+);
 
 interface ProjectGridProps {
   projects: ProjectWithDisplay[];
