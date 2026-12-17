@@ -118,7 +118,9 @@ export default async function HomePage({
           }
         >
           <div id="projects" className="scroll-mt-[calc(5.5rem+env(safe-area-inset-top))]">
-            <Suspense fallback={null}>
+            <Suspense
+              fallback={<div className="min-h-[70svh]" aria-hidden />}
+            >
               <ProjectGrid projects={projects} locale={locale} />
             </Suspense>
           </div>

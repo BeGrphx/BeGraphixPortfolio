@@ -2,10 +2,10 @@
 
 import { useLenis } from "lenis/react";
 import {
+  Suspense,
   useCallback,
   useEffect,
   useLayoutEffect,
-  useMemo,
   useRef,
   useState,
 } from "react";
@@ -24,9 +24,31 @@ interface ProjectGridProps {
   locale: Locale;
 }
 
+function ProjectFilterFromUrl({
+  hasShowreels,
+  onFilter,
+}: {
+  hasShowreels: boolean;
+  onFilter: (value: FilterValue) => void;
+}) {
+  const searchParams = useSearchParams();
+  const raw = searchParams.get("filter");
+  const value: FilterValue | null =
+    raw === "personal" || raw === "professional"
+      ? raw
+      : raw === "showreel" && hasShowreels
+        ? "showreel"
+        : null;
+
+  useEffect(() => {
+    if (value) onFilter(value);
+  }, [onFilter, value]);
+
+  return null;
+}
+
 export function ProjectGrid({ projects, locale }: ProjectGridProps) {
   const t = useTranslations("home");
-  const searchParams = useSearchParams();
   const pathname = usePathname();
   const router = useRouter();
   const lenis = useLenis();
@@ -35,26 +57,13 @@ export function ProjectGrid({ projects, locale }: ProjectGridProps) {
   const gridProjects = projects.filter((p) => p.projectType !== "showreel");
   const hasShowreels = showreelProjects.length > 0;
 
-  const paramFilter = useMemo((): FilterValue | null => {
-    const value = searchParams.get("filter");
-    if (value === "personal" || value === "professional") return value;
-    if (value === "showreel" && hasShowreels) return "showreel";
-    return null;
-  }, [searchParams, hasShowreels]);
-
   const defaultFilter: FilterValue = hasShowreels ? "showreel" : "professional";
 
-  const [filter, setFilter] = useState<FilterValue>(
-    () => paramFilter ?? defaultFilter,
-  );
+  const [filter, setFilter] = useState<FilterValue>(defaultFilter);
 
   const contentRef = useRef<HTMLDivElement>(null);
   const pendingScrollRef = useRef<number | null>(null);
   const [contentMinHeight, setContentMinHeight] = useState<number | undefined>();
-
-  useEffect(() => {
-    if (paramFilter) setFilter(paramFilter);
-  }, [paramFilter]);
 
   const handleFilterChange = useCallback(
     (value: FilterValue) => {
@@ -115,6 +124,12 @@ export function ProjectGrid({ projects, locale }: ProjectGridProps) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <ProjectFilterFromUrl
+          hasShowreels={hasShowreels}
+          onFilter={setFilter}
+        />
+      </Suspense>
       <div className="mb-10 flex w-full justify-center sm:mb-14 md:mb-20">
         <ProjectFilter
           value={filter}

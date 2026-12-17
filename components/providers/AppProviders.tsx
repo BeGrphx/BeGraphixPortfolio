@@ -30,7 +30,7 @@ export function AppProviders({
         <GrainOverlay />
         <Header />
         <PageTransition>
-          <main>{children}</main>
+          <main className="min-h-svh">{children}</main>
         </PageTransition>
         <Footer />
         <Analytics />
