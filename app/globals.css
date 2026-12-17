@@ -5,7 +5,7 @@
 @theme {
   --color-background: #f8f8f8;
   --color-foreground: #0a0a0a;
-  --color-muted: #737373;
+  --color-muted: #6e6e6e;
   --font-display: var(--font-syne);
   --font-body: var(--font-dm-sans);
   --font-mono: var(--font-mono);
@@ -16,7 +16,7 @@
 .dark {
   --color-background: #080808;
   --color-foreground: #f2f2f2;
-  --color-muted: #737373;
+  --color-muted: #8a8a8a;
   --organic-a: #444444;
   --organic-b: #333333;
 }
