@@ -38,6 +38,7 @@ const ibmMono = IBM_Plex_Mono({
   weight: ["400", "500"],
   variable: "--font-mono",
   display: "swap",
+  preload: false,
 });
 
 export default function RootLayout({
