@@ -74,6 +74,17 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
               "radial-gradient(circle at 30% 40%, var(--organic-a) 0%, transparent 48%), radial-gradient(circle at 70% 60%, var(--organic-b) 0%, transparent 45%)",
           }}
         />
+        <img
+          src="/hero/showreel-poster.jpg"
+          alt=""
+          fetchPriority="high"
+          decoding="async"
+          className="h-full w-full object-cover"
+          style={{
+            filter: blur > 0 ? `blur(${blur}px)` : undefined,
+            transform: `scale(${scale})`,
+          }}
+        />
         {allowPlayback && (
           <video
             ref={ref}
@@ -83,8 +94,8 @@ export function VideoBackground({ url, blur, onError }: VideoBackgroundProps) {
             muted
             loop
             playsInline
-            preload="metadata"
-            className="h-full w-full object-cover"
+            preload="none"
+            className="absolute inset-0 h-full w-full object-cover"
             style={{
               filter: blur > 0 ? `blur(${blur}px)` : undefined,
               transform: `scale(${scale})`,

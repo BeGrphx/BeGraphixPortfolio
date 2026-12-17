@@ -77,6 +77,14 @@ export default async function HomePage({
 
   return (
     <div className="relative bg-[#080808] text-white">
+      {heroType === "video" && (
+        <link
+          rel="preload"
+          as="image"
+          href="/hero/showreel-poster.jpg"
+          fetchPriority="high"
+        />
+      )}
       <div
         className="pointer-events-none absolute inset-x-0 top-0 z-0 overflow-hidden"
         style={{ height: heroBackgroundHeight }}
