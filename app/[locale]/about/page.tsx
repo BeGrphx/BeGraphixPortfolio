@@ -7,7 +7,7 @@ import type { Locale } from "@/i18n/routing";
 import { client } from "@/lib/sanity/client";
 import { aboutQuery, type SanityAbout } from "@/lib/sanity/queries";
 import { DEFAULT_LOGO_PATH } from "@/lib/site-settings";
-import { siteTitle } from "@/lib/metadata";
+import { localeAlternates } from "@/lib/metadata";
 
 export const revalidate = 60;
 
@@ -18,9 +18,11 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "about" });
+  const nav = await getTranslations({ locale, namespace: "nav" });
   return {
-    title: siteTitle,
+    title: nav("about"),
     description: t("intro"),
+    alternates: localeAlternates(locale, "/about"),
     openGraph: {
       title: t("title"),
       description: t("intro"),

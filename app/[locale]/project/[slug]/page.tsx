@@ -19,7 +19,7 @@ import {
   projectSlugsQuery,
   type SanityProject,
 } from "@/lib/sanity/queries";
-import { siteTitle } from "@/lib/metadata";
+import { localeAlternates } from "@/lib/metadata";
 
 export const revalidate = 60;
 
@@ -51,17 +51,18 @@ export async function generateMetadata({
 }): Promise<Metadata> {
   const { locale, slug } = await params;
   const project = await getProject(slug);
-  if (!project) return { title: siteTitle };
+  if (!project) return { title: "Projet" };
 
-  const title = await getLocalizedAuto(project.title, locale);
+  const title = (await getLocalizedAuto(project.title, locale)).trim();
   const description = await getLocalizedAuto(project.description, locale);
   const ogImage = project.thumbnail
     ? urlFor(project.thumbnail).width(1200).height(630).url()
     : undefined;
 
   return {
-    title: siteTitle,
+    title: title || "Projet",
     description,
+    alternates: localeAlternates(locale, `/project/${slug}`),
     openGraph: {
       title,
       description,

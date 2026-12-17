@@ -12,7 +12,7 @@ import {
   getSiteSettings,
   resolveShowreelUrl,
 } from "@/lib/site-settings";
-import { siteTitle } from "@/lib/metadata";
+import { SITE_TITLE, localeAlternates } from "@/lib/metadata";
 
 export const revalidate = 30;
 
@@ -24,10 +24,12 @@ export async function generateMetadata({
   const { locale } = await params;
   const t = await getTranslations({ locale, namespace: "home" });
   const pageTitle = `${t("titleLine1")} ${t("titleLine2")}`;
+  const headline = t("subtitle").split(".")[0];
 
   return {
-    title: siteTitle,
+    title: { absolute: `${SITE_TITLE} — ${headline}` },
     description: t("subtitle"),
+    alternates: localeAlternates(locale),
     openGraph: {
       title: `BeGraphix — ${pageTitle}`,
       description: t("subtitle"),
