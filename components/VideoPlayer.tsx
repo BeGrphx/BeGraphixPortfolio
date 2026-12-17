@@ -105,7 +105,7 @@ export function VideoPlayer({
     if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
       setShowControls(false);
-    }, 3200);
+    }, 1600);
   }, []);
 
   const applyVolume = useCallback((value: number) => {
@@ -522,22 +522,16 @@ export function VideoPlayer({
         data-video-control
         className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-10 sm:px-4 sm:pb-4"
       >
-        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
-        {title && (
-          <p
-            id={labelId}
-            className="relative mb-2 truncate text-[10px] uppercase tracking-[0.16em] text-white/80 sm:text-xs sm:tracking-[0.2em]"
-          >
-            {title}
-          </p>
-        )}
-
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-16 bg-gradient-to-t from-black/70 to-transparent" />
         <div
-          className={`relative transition-opacity duration-300 ${
-            showControls ? "opacity-100" : "pointer-events-none opacity-0"
+          className={`relative grid transition-[grid-template-rows,opacity] duration-300 ease-out ${
+            showControls
+              ? "grid-rows-[1fr] opacity-100"
+              : "pointer-events-none grid-rows-[0fr] opacity-0"
           }`}
           onPointerDown={() => revealControls()}
         >
+          <div className="overflow-hidden pb-2">
         <div
           role="slider"
           aria-label={t("progress")}
@@ -654,7 +648,16 @@ export function VideoPlayer({
             {isFullscreen ? t("exitFullscreen") : t("fullscreen")}
           </button>
         </div>
+          </div>
         </div>
+        {title && (
+          <p
+            id={labelId}
+            className="relative truncate text-[10px] uppercase tracking-[0.16em] text-white/80 sm:text-xs sm:tracking-[0.2em]"
+          >
+            {title}
+          </p>
+        )}
       </div>
     </div>
   );
