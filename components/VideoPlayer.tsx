@@ -86,7 +86,7 @@ export function VideoPlayer({
   const [currentTime, setCurrentTime] = useState(0);
   const [duration, setDuration] = useState(0);
   const [buffered, setBuffered] = useState(0);
-  const [showControls, setShowControls] = useState(true);
+  const [showControls, setShowControls] = useState(false);
   const [isFullscreen, setIsFullscreen] = useState(false);
   const [intrinsicSize, setIntrinsicSize] = useState<{
     width: number;
@@ -104,10 +104,8 @@ export function VideoPlayer({
     setShowControls(true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
     hideTimer.current = setTimeout(() => {
-      if (videoRef.current && !videoRef.current.paused) {
-        setShowControls(false);
-      }
-    }, 2800);
+      setShowControls(false);
+    }, 3200);
   }, []);
 
   const applyVolume = useCallback((value: number) => {
@@ -451,9 +449,9 @@ export function VideoPlayer({
         ...containerStyle,
         ...(isFullscreen ? { colorScheme: "dark" as const } : {}),
       }}
-      onMouseMove={revealControls}
-      onMouseLeave={() => playing && setShowControls(false)}
-      onTouchStart={revealControls}
+      onMouseMove={() => {
+        if (showControls) revealControls();
+      }}
       aria-labelledby={title ? labelId : undefined}
     >
       <video
@@ -506,62 +504,40 @@ export function VideoPlayer({
         className="absolute inset-0 z-10 cursor-pointer border-0 bg-transparent p-0"
         onClick={(event) => {
           event.stopPropagation();
+          if (!showControls) {
+            revealControls();
+            return;
+          }
           void togglePlay();
         }}
       />
 
-      {!isFullscreen && (
-        <div
-          className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/80 via-transparent to-black/20 transition-opacity duration-300 ${
-            showControls || !playing ? "opacity-100" : "opacity-0"
-          }`}
-        />
-      )}
-
-      {!playing && (
-        <button
-          type="button"
-          data-video-control
-          onPointerDown={(event) => event.stopPropagation()}
-          onClick={(event) => {
-            event.stopPropagation();
-            void togglePlay();
-          }}
-          className="absolute left-1/2 top-1/2 z-30 h-11 w-11 -translate-x-1/2 -translate-y-1/2 transition-transform duration-300 active:scale-95 sm:h-14 sm:w-14 md:h-[4.5rem] md:w-[4.5rem] md:hover:scale-105"
-          aria-label={t("play")}
-        >
-          <span
-            className={`relative flex h-full w-full items-center justify-center rounded-full border border-white/35 bg-white/10 shadow-[inset_0_1px_1px_rgba(255,255,255,0.45),0_12px_40px_rgba(0,0,0,0.45)] ${
-              isFullscreen ? "bg-black/60" : "backdrop-blur-2xl"
-            }`}
-          >
-            {!isFullscreen && (
-              <span className="pointer-events-none absolute inset-0 rounded-full bg-gradient-to-br from-white/35 via-white/10 to-transparent" />
-            )}
-            <PlayTriangleIcon className="h-5 w-5 sm:h-6 sm:w-6 md:h-7 md:w-7" />
-          </span>
-        </button>
-      )}
+      <div
+        className={`pointer-events-none absolute inset-0 bg-gradient-to-t from-black/75 via-transparent to-transparent transition-opacity duration-300 ${
+          showControls ? "opacity-100" : "opacity-0"
+        }`}
+      />
 
       <div
         data-video-control
-        className={`pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-6 transition-opacity duration-300 sm:px-4 sm:pb-4 sm:pt-12 ${
-          isFullscreen ? "bg-gradient-to-t from-black via-black/95 to-transparent" : ""
-        } ${
-          showControls || !playing
-            ? "opacity-100"
-            : "opacity-0"
-        }`}
+        className="pointer-events-none absolute inset-x-0 bottom-0 z-20 px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-10 sm:px-4 sm:pb-4"
       >
+        <div className="pointer-events-none absolute inset-x-0 bottom-0 h-14 bg-gradient-to-t from-black/70 to-transparent" />
         {title && (
           <p
             id={labelId}
-            className="mb-2 truncate text-[10px] uppercase tracking-[0.16em] text-white/70 sm:mb-3 sm:text-xs sm:tracking-[0.2em]"
+            className="relative mb-2 truncate text-[10px] uppercase tracking-[0.16em] text-white/80 sm:text-xs sm:tracking-[0.2em]"
           >
             {title}
           </p>
         )}
 
+        <div
+          className={`relative transition-opacity duration-300 ${
+            showControls ? "opacity-100" : "pointer-events-none opacity-0"
+          }`}
+          onPointerDown={() => revealControls()}
+        >
         <div
           role="slider"
           aria-label={t("progress")}
@@ -591,7 +567,7 @@ export function VideoPlayer({
           </div>
         </div>
 
-        <div className="pointer-events-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 sm:gap-x-4 sm:gap-y-3">
+        <div className="pointer-events-auto flex items-center justify-between gap-2 overflow-x-auto">
           <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
             <button
               type="button"
@@ -677,6 +653,7 @@ export function VideoPlayer({
           >
             {isFullscreen ? t("exitFullscreen") : t("fullscreen")}
           </button>
+        </div>
         </div>
       </div>
     </div>
