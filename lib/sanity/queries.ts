@@ -24,6 +24,29 @@ export interface SanityGalleryItem {
 }
 
 const imageDimensions = `"width": asset->metadata.dimensions.width, "height": asset->metadata.dimensions.height`;
+const r2MediaBase =
+  "https://pub-c4b621b3dd8349d5ac89e2e483980c73.r2.dev/media";
+const readyVideoRefs = [
+  "file-f1e486ce6f40834e407bad21bfc897daa62704d9-mp4",
+  "file-d52a39e2288feb91ebea6d416f82b25f2ccd8251-mp4",
+  "file-c4ae759c9c9e0a9646c4785fc25a5c1bf451c9fb-mp4",
+];
+
+function videoSrc(urlField: string, fileField: string) {
+  const ready = readyVideoRefs
+    .map((ref) => {
+      const hash = ref.slice("file-".length, -"-mp4".length);
+      return `${fileField}.asset._ref == "${ref}" => "${r2MediaBase}/${hash}.mp4"`;
+    })
+    .join(", ");
+
+  return `coalesce(
+    select(defined(${urlField}) && !string::startsWith(${urlField}, "https://cdn.sanity.io/") => ${urlField}),
+    select(${ready}),
+    ${urlField},
+    ${fileField}.asset->url
+  )`;
+}
 const optimizedPosterUrl =
   'select(defined(poster.asset->url) => poster.asset->url + "?w=1600&fit=max&auto=format&q=75")';
 
@@ -92,7 +115,7 @@ export const projectsQuery = `*[_type == "project"] | order(completedAt desc) {
     ${imageDimensions}
   },
   hoverPreviewUrl,
-  "showreelVideoUrl": coalesce(showreelVideoUrl, showreelVideoFile.asset->url)
+  "showreelVideoUrl": ${videoSrc("showreelVideoUrl", "showreelVideoFile")}
 }`;
 
 export const projectBySlugQuery = `*[_type == "project" && slug.current == $slug][0] {
@@ -118,13 +141,13 @@ export const projectBySlugQuery = `*[_type == "project" && slug.current == $slug
     ...,
     ${imageDimensions},
     title,
-    "videoUrl": coalesce(videoUrl, videoFile.asset->url),
+    "videoUrl": ${videoSrc("videoUrl", "videoFile")},
     "posterUrl": ${optimizedPosterUrl}
   },
   "videoGallery": videoGallery[] {
     _key,
     title,
-    "videoUrl": coalesce(videoUrl, videoFile.asset->url),
+    "videoUrl": ${videoSrc("videoUrl", "videoFile")},
     "posterUrl": ${optimizedPosterUrl}
   },
   pdfFile { asset->{ url } },
@@ -135,7 +158,7 @@ export const projectBySlugQuery = `*[_type == "project" && slug.current == $slug
     label,
     url,
     muxPlaybackId,
-    "videoUrl": coalesce(url, videoFile.asset->url),
+    "videoUrl": ${videoSrc("url", "videoFile")},
     "posterUrl": ${optimizedPosterUrl}
   },
   pageBlocks[] {
@@ -168,10 +191,7 @@ export const siteSettingsQuery = `*[_type == "siteSettings"] | order(_updatedAt 
   heroBackgroundType,
   heroVideoBlur,
   heroBottomFade,
-  "showreelVideoUrl": coalesce(
-    showreelVideoUrl,
-    showreelVideoFile.asset->url
-  )
+  "showreelVideoUrl": ${videoSrc("showreelVideoUrl", "showreelVideoFile")}
 }`;
 
 export type ProjectWithDisplay = SanityProject & { displayTitle: string };
