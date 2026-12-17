@@ -100,6 +100,11 @@ export function VideoPlayer({
     ? intrinsicSize.width < intrinsicSize.height
     : false;
 
+  const hideControls = useCallback(() => {
+    if (hideTimer.current) clearTimeout(hideTimer.current);
+    setShowControls(false);
+  }, []);
+
   const revealControls = useCallback(() => {
     setShowControls(true);
     if (hideTimer.current) clearTimeout(hideTimer.current);
@@ -107,6 +112,20 @@ export function VideoPlayer({
       setShowControls(false);
     }, 1600);
   }, []);
+
+  useEffect(() => {
+    if (!showControls) return;
+
+    const onPointerDown = (event: PointerEvent) => {
+      const container = containerRef.current;
+      if (!container) return;
+      if (event.target instanceof Node && container.contains(event.target)) return;
+      hideControls();
+    };
+
+    document.addEventListener("pointerdown", onPointerDown);
+    return () => document.removeEventListener("pointerdown", onPointerDown);
+  }, [hideControls, showControls]);
 
   const applyVolume = useCallback((value: number) => {
     const video = videoRef.current;
@@ -508,7 +527,7 @@ export function VideoPlayer({
             revealControls();
             return;
           }
-          void togglePlay();
+          hideControls();
         }}
       />
 
