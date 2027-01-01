@@ -25,11 +25,6 @@ export default async function LocaleLayout({
 
   return (
     <AppProviders locale={locale} messages={messages}>
-      <script
-        dangerouslySetInnerHTML={{
-          __html: `document.documentElement.lang=${JSON.stringify(locale)}`,
-        }}
-      />
       {children}
     </AppProviders>
   );

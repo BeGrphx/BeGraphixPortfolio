@@ -56,7 +56,7 @@
     "intro": "Depuis 2023, je me spécialise dans la création vidéo propulsée par l'IA, alliant maîtrise traditionnelle et technologies émergentes pour réinventer la production de contenus visuels.",
     "backgroundHeading": "Mon parcours",
     "backgroundItems": [
-      "Freelance (Be Graphi'x, depuis 2023) – Création de contenus pour Be Quiet, Ganstères, Human2AI : images et vidéos IA, contenus réseaux sociaux, événements",
+      "Freelance (Be Graphi'x, depuis 2023) – Création de contenus pour Be Quiet, Gangstères, Human2AI : images et vidéos IA, contenus réseaux sociaux, événements",
       "Assistant de production (Contrat court chez Fab&Fab, 5 semaines) – Montage, design visuel, participation à des productions audiovisuelles",
       "Près d'un an d'expérience intensive en création vidéo IA",
       "Formation : Baccalauréat en design graphique (Métiers d'Art de la communication visuelle) + Spécialisation design graphique IA (École MJM Design)"
@@ -153,5 +153,10 @@
     "fullscreen": "Plein écran",
     "exitFullscreen": "Réduire",
     "exitFullscreenAria": "Quitter le plein écran"
+  },
+  "notFound": {
+    "title": "Page introuvable",
+    "body": "Cette page n'existe pas ou a été déplacée.",
+    "home": "Retour à l'accueil"
   }
 }

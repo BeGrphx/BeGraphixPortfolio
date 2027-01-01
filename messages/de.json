@@ -56,7 +56,7 @@
     "intro": "Seit 2023 spezialisiere ich mich auf KI-gestützte Videoproduktion und verbinde klassisches Handwerk mit neuen Technologien, um visuelle Inhalte neu zu denken.",
     "backgroundHeading": "Mein Werdegang",
     "backgroundItems": [
-      "Freelancer (Be Graphi'x, seit 2023) – Inhalte für Be Quiet, Ganstères, Human2AI: KI-Bilder und -Videos, Social Content, Events",
+      "Freelancer (Be Graphi'x, seit 2023) – Inhalte für Be Quiet, Gangstères, Human2AI: KI-Bilder und -Videos, Social Content, Events",
       "Produktionsassistent (befristet bei Fab&Fab, 5 Wochen) – Schnitt, visuelle Gestaltung, Mitarbeit an AV-Produktionen",
       "Fast ein Jahr intensive Erfahrung in der KI-Videoproduktion",
       "Ausbildung: Baccalauréat Grafikdesign (Visuelle Kommunikation) + Spezialisierung AI Graphic Design (MJM Design School)"
@@ -153,5 +153,10 @@
     "fullscreen": "Vollbild",
     "exitFullscreen": "Beenden",
     "exitFullscreenAria": "Vollbild beenden"
+  },
+  "notFound": {
+    "title": "Seite nicht gefunden",
+    "body": "Diese Seite existiert nicht oder wurde verschoben.",
+    "home": "Zur Startseite"
   }
 }

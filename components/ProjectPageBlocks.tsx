@@ -6,6 +6,7 @@ import {
 } from "@/components/ProjectChapterNav";
 import { ProjectGallery } from "@/components/ProjectGallery";
 import { VideoGallery } from "@/components/VideoGallery";
+import { VideoPlayer } from "@/components/VideoPlayer";
 import {
   layoutBlockHasContent,
   resolveProjectLayout,
@@ -85,10 +86,23 @@ function ProjectLayoutBlock({
   const delay = 0.06 + index * 0.04;
 
   switch (type) {
-    case "layoutVideoGallery":
-      return project.videoGallery ? (
-        <VideoGallery videos={project.videoGallery} />
-      ) : null;
+    case "layoutVideoGallery": {
+      const galleryVideos = project.videoGallery?.filter((video) => video.videoUrl) ?? [];
+      if (galleryVideos.length > 0) {
+        return <VideoGallery videos={galleryVideos} />;
+      }
+      if (!project.showreelVideoUrl) return null;
+      return (
+        <div className="mb-12 sm:mb-16">
+          <VideoPlayer
+            src={project.showreelVideoUrl}
+            title={project.title}
+            preload="metadata"
+            className="w-full rounded-sm"
+          />
+        </div>
+      );
+    }
 
     case "layoutText":
       return (

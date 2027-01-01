@@ -30,7 +30,7 @@ export async function localizeProject(
 
   return {
     ...project,
-    displayTitle,
+    displayTitle: displayTitle.trim(),
     tags,
   };
 }
@@ -52,5 +52,5 @@ export async function localizeProjectDetail(
     getLocalizedAuto(project.credits, locale),
     localizeTags(project.tags, locale),
   ]);
-  return { ...project, title, description, credits, tags };
+  return { ...project, title: title.trim(), description, credits, tags };
 }

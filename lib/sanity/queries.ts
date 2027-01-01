@@ -135,6 +135,7 @@ export const projectBySlugQuery = `*[_type == "project" && slug.current == $slug
     ${imageDimensions}
   },
   hoverPreviewUrl,
+  "showreelVideoUrl": ${videoSrc("showreelVideoUrl", "showreelVideoFile")},
   "gallery": gallery[] {
     _key,
     _type,

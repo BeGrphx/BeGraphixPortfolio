@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { InsightsDashboard } from "@/components/insights/InsightsDashboard";
 
 export const metadata: Metadata = {
-  title: "Insights — Be Graphix",
+  title: "Insights",
   robots: {
     index: false,
     follow: false,

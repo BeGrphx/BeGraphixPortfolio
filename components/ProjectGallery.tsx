@@ -151,6 +151,7 @@ function GalleryImageTile({
       ref={tileRef}
       type="button"
       onClick={onOpen}
+      aria-label={item.alt?.trim() || "Image"}
       className={`group relative w-full overflow-hidden bg-neutral-900 text-left ${
         preserveAspect ? "" : galleryTileClassName
       } ${className ?? ""}`}

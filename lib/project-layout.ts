@@ -44,7 +44,9 @@ export function layoutBlockHasContent(
 ): boolean {
   switch (type) {
     case "layoutVideoGallery":
-      return Boolean(project.videoGallery?.some((v) => v.videoUrl));
+      return Boolean(
+        project.videoGallery?.some((v) => v.videoUrl) || project.showreelVideoUrl,
+      );
     case "layoutText":
       return Boolean(project.description || project.credits);
     case "layoutGallery":

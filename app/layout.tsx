@@ -1,5 +1,6 @@
 import { Syne, DM_Sans, IBM_Plex_Mono } from "next/font/google";
 import type { Metadata, Viewport } from "next";
+import { headers } from "next/headers";
 import { siteTitle } from "@/lib/metadata";
 
 export const metadata: Metadata = {
@@ -41,11 +42,16 @@ const ibmMono = IBM_Plex_Mono({
   preload: false,
 });
 
-export default function RootLayout({
+export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
+  const localeHeader = (await headers()).get("x-next-intl-locale");
+  const lang =
+    localeHeader === "en" || localeHeader === "de" || localeHeader === "fr"
+      ? localeHeader
+      : "fr";
   return (
-    <html lang="fr" className="dark" suppressHydrationWarning>
+    <html lang={lang} className="dark" suppressHydrationWarning>
       <head>
         <link rel="preconnect" href="https://cdn.sanity.io" crossOrigin="anonymous" />
       </head>

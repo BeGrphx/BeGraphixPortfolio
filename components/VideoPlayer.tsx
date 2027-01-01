@@ -453,7 +453,7 @@ export function VideoPlayer({
     : false;
 
   const videoClassName = isFullscreen && isAdaptive
-    ? "begraphix-video max-h-[100vh] max-w-[100vw] h-auto w-auto object-contain"
+    ? "begraphix-video absolute inset-0 h-full w-full object-contain"
     : fit === "cover"
       ? "begraphix-video absolute inset-0 h-full w-full object-cover"
       : isAdaptive && intrinsicSize
